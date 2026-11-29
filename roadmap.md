@@ -43,7 +43,7 @@
 | `DEC-04` | ML Extension | Decide after Phase 2 data audit whether a **separately approved ML extension** (e.g., `scikit-learn` or pure-NumPy regression for journey/wait-time estimation) is warranted by dataset size (>= 500 clean labelled observations) or remains strictly algorithmic/statistical. | Phase 6, 7 | Team + Analytics Faculty | Open |
 | `DEC-05` | Survey Ethics | Confirm academic department requirements for informed consent text, anonymization retention window, and sample size target (recommended: 60–120 commuter responses). | Phase 2 | Team + Project Guide | Open |
 | `BLK-01` | Official Data | Downloadable official bulk datasets (CSV/GTFS/API) from AMTS, Janmarg BRTS, GMRC Metro, and AMC/`data.gov.in` have **not yet been verified** for completeness, schema, currency, or license. | Phase 2, 6 | Data Lead | Unverified |
-| `BLK-02` | Repository Access | Remote `https://github.com/acharyamahimn/RaastaWise` is currently empty (0 commits/branches observed via GitHub API and `git ls-remote`). Collaborator push permissions and branch protection rules must be confirmed by the repository owner (`acharyamahimn`). | Phase 1 | Repo Owner | Open |
+| `BLK-02` | Repository Access | Initial `main` branch was empty and has now been initialized with `roadmap.md`. Branch protection rules and collaborator PR review settings remain to be configured by the repository owner (`acharyamahimn`). | Phase 1 | Repo Owner | Open |
 
 ---
 
