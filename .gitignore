@@ -1,0 +1,68 @@
+# RaastaWise — Root .gitignore
+
+# === Python Virtual Environments ===
+.venv/
+venv/
+env/
+ENV/
+
+# === Python Bytecode & Packaging ===
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# === Environment & Local Secrets ===
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# === Local Database Files, Backups & Dumps (Preserve *.sql source scripts) ===
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.dump
+*.bak
+*.sql.gz
+*.sql.bak
+dumps/
+backups/
+
+# === Testing & Tooling Caches ===
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# === Operating System Artifacts ===
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+
+# === Logs, Editor Temporaries & Scratch Files ===
+*.log
+logs/
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+scratch/
+tmp/
+.vscode/
+.idea/

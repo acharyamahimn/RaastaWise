@@ -15,7 +15,7 @@
 | Phase | Title | Total Tasks | Completed | Blocked | Status |
 |---|---|---:|---:|---:|---|
 | Phase 0 | Planning, Requirements & Architecture | 16 | 9 | 7 | In Progress (Pending Approvals) |
-| Phase 1 | Environment, Repository & Team Foundation | 13 | 2 | 0 | In Progress |
+| Phase 1 | Environment, Repository & Team Foundation | 13 | 3 | 0 | In Progress |
 | Phase 2 | Data Collection, Survey & Preparation | 24 | 0 | 0 | Pending |
 | Phase 3 | Database Design & SQL Implementation | 23 | 0 | 0 | Pending |
 | Phase 4 | Python Foundation & OOP Domain Layer | 18 | 0 | 0 | Pending |
@@ -29,7 +29,7 @@
 | Phase 12 | Administrator Dashboard & Operations | 12 | 0 | 0 | Pending |
 | Phase 13 | Testing, Security & Performance Optimization | 16 | 0 | 0 | Pending |
 | Phase 14 | Documentation, Syllabus Mapping & Final Demo | 15 | 0 | 0 | Pending |
-| **Total** | **All Phases (0–14)** | **256** | **11** | **7** | **245 Remaining** |
+| **Total** | **All Phases (0–14)** | **256** | **12** | **7** | **244 Remaining** |
 
 > **Phase 0 Note:** 9 specification/design tasks are complete; the 7 unchecked Phase 0 tasks (`Blocked = 7`) await human confirmation (team scope freeze, faculty/guide approvals on `DEC-01`–`DEC-05`, and Phase 0 sign-off).
 
@@ -307,7 +307,7 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 
 - [x] Verify direct write access to `main` on `acharyamahimn/RaastaWise` (verified via direct commit and push `bed87413d60c228aff0942ded8603f7dfd8cb87c` to `origin/main`; `BLK-02` resolved).
 - [x] Adopt and verify the project-approved Main-Only Git Collaboration Workflow documented in Section 11.
-- [ ] Create root `.gitignore` excluding `.venv/`, `__pycache__/`, `*.pyc`, `.env`, local DB dumps, OS artifacts, and scratch logs.
+- [x] Create root `.gitignore` excluding `.venv/`, `__pycache__/`, `*.pyc`, `.env`, local DB dumps, OS artifacts, and scratch logs.
 - [ ] Set up Python 3.11+ virtual environment (`.venv`) and `requirements.txt` / `pyproject.toml` containing only approved dependencies (`numpy`, `matplotlib`, `streamlit`, DB driver, `pytest`, linter).
 - [ ] Install and verify selected RDBMS (`PostgreSQL 16+` or `MySQL 8.0+`) locally and configure `.env.example` (never commit real credentials).
 - [ ] Scaffold modular repository directory structure (`raastawise_core/`, `api/`, `streamlit_app/`, `frontend/`, `sql/`, `data/raw/`, `data/processed/`, `data/simulated/`, `tests/`, `docs/`).
