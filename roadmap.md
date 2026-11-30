@@ -14,7 +14,7 @@
 
 | Phase | Title | Total Tasks | Completed | Blocked | Status |
 |---|---|---:|---:|---:|---|
-| Phase 0 | Planning, Requirements & Architecture | 16 | 0 | 0 | Pending |
+| Phase 0 | Planning, Requirements & Architecture | 16 | 9 | 7 | In Progress (Pending Approvals) |
 | Phase 1 | Environment, Repository & Team Foundation | 13 | 0 | 0 | Pending |
 | Phase 2 | Data Collection, Survey & Preparation | 24 | 0 | 0 | Pending |
 | Phase 3 | Database Design & SQL Implementation | 23 | 0 | 0 | Pending |
@@ -29,7 +29,9 @@
 | Phase 12 | Administrator Dashboard & Operations | 12 | 0 | 0 | Pending |
 | Phase 13 | Testing, Security & Performance Optimization | 16 | 0 | 0 | Pending |
 | Phase 14 | Documentation, Syllabus Mapping & Final Demo | 15 | 0 | 0 | Pending |
-| **Total** | **All Phases (0–14)** | **256** | **0** | **0** | **Initialized** |
+| **Total** | **All Phases (0–14)** | **256** | **9** | **7** | **247 Remaining** |
+
+> **Phase 0 Note:** 9 specification/design tasks are complete; the 7 unchecked Phase 0 tasks (`Blocked = 7`) await human confirmation (team scope freeze, faculty/guide approvals on `DEC-01`–`DEC-05`, and Phase 0 sign-off).
 
 ---
 
@@ -37,19 +39,25 @@
 
 | ID | Category | Item / Question | Impact | Owner | Status |
 |---|---|---|---|---|---|
-| `DEC-01` | Database | Choose primary RDBMS: **PostgreSQL 16+** (recommended for SQL strictness, `EXPLAIN ANALYZE`, window functions) vs **MySQL 8.0+** (if DBMS syllabus mandates MySQL Workbench / MySQL procedural syntax). | Phase 3, 11 | Team + DBMS Faculty | Open |
-| `DEC-02` | Integration | Confirm whether the Python HTTP controller uses **Python stdlib `http.server.ThreadingHTTPServer`** (zero external framework dependencies, default recommendation) OR whether **Flask / FastAPI** is permitted by faculty as a lightweight JSON API. | Phase 1, 11 | Team + Web/Python Faculty | Open |
-| `DEC-03` | Frontend Libraries | Confirm whether **Leaflet.js** (for interactive maps) and **Chart.js** (for interactive JS charts alongside Matplotlib) via CDN/local vendor are permitted under the Frontend syllabus, or whether interactive JS visualizations should consume backend-generated SVG/Matplotlib/HTML Canvas directly. | Phase 10 | Team + Frontend Faculty | Open |
-| `DEC-04` | ML Extension | Decide after Phase 2 data audit whether an **optional, separately approved ML extension** (e.g., `scikit-learn` or pure-NumPy regression for journey/wait-time estimation) is warranted by empirical data quality (provisional planning guideline: >= 500 clean labelled empirical observations) or remains strictly algorithmic/statistical. | Phase 6, 7 | Team + Analytics Faculty | Open |
-| `DEC-05` | Survey Ethics | Confirm academic department requirements for informed consent text, anonymization retention window, and sample size target (suggested initial academic target: 60–120 commuter responses). | Phase 2 | Team + Project Guide | Open |
-| `BLK-01` | Official Data | Downloadable official bulk datasets (CSV/GTFS/API) from AMTS, Janmarg BRTS, GMRC Metro, and AMC/`data.gov.in` have **not yet been verified** for completeness, schema, currency, or license. | Phase 2, 6 | Data Lead | Unverified |
-| `BLK-02` | Repository Access | Initial `main` branch was empty and has now been initialized with `roadmap.md`. Branch protection rules and collaborator PR review settings remain to be configured by the repository owner (`acharyamahimn`). | Phase 1 | Repo Owner | Open |
+| `DEC-01` | Database | Choose primary RDBMS: **PostgreSQL 16+** (recommended baseline) vs **MySQL 8.0+** (if DBMS syllabus mandates MySQL Workbench / MySQL procedural syntax). See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 3, 11 | Team + DBMS Faculty | Pending Faculty Approval |
+| `DEC-02` | Integration | Confirm whether the Python HTTP controller uses **Python stdlib `http.server.ThreadingHTTPServer`** (zero external framework dependencies, baseline recommendation for local demo only) OR whether **Flask / FastAPI** is permitted by faculty as a lightweight JSON API. See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 1, 11 | Team + Web/Python Faculty | Pending Faculty Approval |
+| `DEC-03` | Frontend Libraries | Confirm whether **Leaflet.js** (for interactive maps) and **Chart.js** (for interactive JS charts alongside Matplotlib) via CDN/local vendor are permitted under the Frontend syllabus, or whether interactive JS visualizations should use HTML5 Canvas/SVG + Matplotlib endpoints. See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 10 | Team + Frontend Faculty | Pending Faculty Approval |
+| `DEC-04` | ML Extension | Decide after Phase 2 data audit whether an **optional, separately approved ML extension** (e.g., `scikit-learn` or pure-NumPy regression for journey/wait-time estimation) is warranted by empirical data quality (provisional planning guideline: >= 500 clean labelled empirical observations) or remains strictly algorithmic/statistical. See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 6, 7 | Team + Analytics Faculty | Deferred Until Phase 2 |
+| `DEC-05` | Survey Ethics | Confirm academic department requirements for informed consent text, anonymization retention window, and sample size target (suggested initial academic target: 60–120 commuter responses). See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 2 | Team + Project Guide | Pending Faculty Approval |
+| `BLK-01` | Official Data | Downloadable official bulk datasets (CSV/GTFS/API) from AMTS, Janmarg BRTS, GMRC Metro, and AMC/`data.gov.in` have **not yet been verified** for completeness, schema, currency, or license. See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 2, 6 | Data Lead | Unverified |
+| `BLK-02` | Repository Access | Initial `main` branch was initialized and updated via PR #1 (`docs/roadmap-technical-review`). Branch protection rules and collaborator PR review settings remain to be configured by the repository owner (`acharyamahimn`). See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 1 | Repo Owner | Pending Repo Owner Confirmation |
 
 ---
 
 ## 3. Completed Milestones
 
-- _No implementation milestones completed yet. Only roadmap initialization (`roadmap.md`) has been performed._
+- **Roadmap Initialization & Technical Review (Merged to `main` via PR #1):** Established the 15-phase master roadmap (`roadmap.md`), fixed scope guardrails, server-managed `HttpOnly` cookie + CSRF security model, group/time-aware ML validation rules, configurable reliability design, and data sufficiency/classification standards.
+- **Phase 0 Foundation Documentation Drafted (9/16 Phase 0 tasks completed; 7 pending team/faculty sign-off):**
+  - Created [docs/requirements.md](docs/requirements.md) (`FR-001`–`FR-038`, `NFR-001`–`NFR-011`, roles, use cases, provenance rules, acceptance criteria).
+  - Created [docs/architecture.md](docs/architecture.md) (system architecture, Mermaid diagram, 8 data flows, cookie/CSRF security model, provisional Ahmedabad pilot criteria, and configurable 6-metric journey scoring formula).
+  - Created [docs/tech_decisions.md](docs/tech_decisions.md) (`DEC-01`–`DEC-05` and `BLK-01`–`BLK-02` with honest pending statuses).
+  - Created [docs/syllabus_mapping_draft.md](docs/syllabus_mapping_draft.md) (preliminary traceability tables for FSD-I, Python-I, Data Structures, and DBMS).
+  - Created [docs/testing_plan.md](docs/testing_plan.md) (16 testing categories and Phases 1–14 verification matrix).
 
 ---
 
@@ -155,11 +163,18 @@ The following features are **permanently out of scope** and must not be introduc
 ## 6. Data Acquisition & Classification Strategy (Ahmedabad)
 
 ### 6.1 Mandatory Data Classification Standard
-Relevant **transportation, stop/route, journey, survey, What-If scenario, and analytical evidence records** (including CSV datasets, `data_source_type` database columns, charts, and analytics API responses) must explicitly classify provenance into one of four categories. Operational, authentication, and security/audit tables unrelated to mobility provenance (such as `users`, `user_sessions`, `favourite_routes`, and `admin_activity_logs`) are **not** forced to carry a transportation `data_source_type` classification.
+Relevant **transportation, stop/route, journey, survey, What-If scenario, and analytical evidence records** (including CSV datasets, `data_source_type` database columns, charts, and analytics API responses) must explicitly classify provenance into one of the four mandatory categories below (without introducing a fifth classification). Operational, authentication, and security/audit tables unrelated to mobility provenance (such as `users`, `user_sessions`, `favourite_routes`, and `admin_activity_logs`) are **not** forced to carry a transportation `data_source_type` classification.
 1. **`OFFICIAL`** — Verified official agency schedules, station lists, fare slabs, or municipal open data.
 2. **`FIELD_COLLECTED`** — Original commuter survey responses and direct field observations (stop amenities, landmarks, verified walk paths).
 3. **`DERIVED`** — Computed metrics derived deterministically from official/field data (e.g., Haversine/network walking distances, transfer counts, headway averages, estimated reliability indices).
 4. **`SIMULATED`** — Synthetic trips or parameter stress-test scenarios generated for simulation and scale testing. **Simulated data must carry an explicit visual badge/watermark and must never be presented as real Ahmedabad transit statistics or actual historical travel trends.**
+
+**External Reference Lineage & OpenStreetMap (OSM) Staging Rules:**
+- Community-contributed geographic data (such as OpenStreetMap / Overpass extracts) must **not** automatically be labelled `OFFICIAL` or `FIELD_COLLECTED`.
+- External reference datasets track separate source-lineage metadata: `source_origin`, `source_url`, `source_license`, `source_accessed_at`, `source_record_id`, `attribution`, and `verification_status`.
+- Unverified OSM stop or route records remain external reference material (`verification_status = 'UNVERIFIED_EXTERNAL_REFERENCE'`), never enter authoritative route/fare tables directly, and may only guide candidate location/connection discovery.
+- Before promoting an OSM-derived stop or connection into the canonical project dataset, it must be independently verified via an official source or direct team field verification, preserving OSM ODbL attribution and classifying the canonical record (`OFFICIAL` or `FIELD_COLLECTED`) according to the evidence actually used; unverified items remain excluded from authoritative routing and fare claims.
+- Visual OSM basemap tiles in the frontend map widget are strictly a visual background layer (with ODbL attribution) and are never treated as verified transit-network data.
 
 ### 6.2 Source Investigation Register
 
@@ -171,7 +186,7 @@ Relevant **transportation, stop/route, journey, survey, What-If scenario, and an
 | **Ahmedabad Janmarg Ltd (BRTS)** | `https://janmarg.in` / `https://ajl.ahmedabadcity.gov.in` / `http://www.ahmedabadbrts.org` | BRTS corridors, station names, interchange hubs, service frequency, fare structure. | Official web portals + Mobility Database feed `mdb-3131` (`https://mobilitydatabase.org/feeds/mdb-3131`) & community GTFS (`amd-gtfs`). | **Needs Verification** (official portal & `mdb-3131` listing observed; feed completeness, update date, and license unverified). | Official site may lack raw GTFS; third-party GTFS mirrors may be outdated or partial. | Download `mdb-3131` GTFS archive if license allows, validate against official BRTS corridor maps, and tag source provenance accurately. |
 | **Gujarat Metro Rail Corporation (GMRC — Ahmedabad Metro)** | `https://www.gujaratmetrorail.com` | Blue Line (East-West: Thaltej Gam–Vastral Gam), Red Line (North-South: Motera Stadium–APMC + extensions), Old High Court interchange, train timings, distance-based fares. | Official web pages & published fare/schedule tables. | **Needs Verification** (official site & corridor/fare model observed; machine-readable CSV/GTFS unverified). | Usually published as web tables or PDFs rather than GTFS/CSV. | Lawfully transcribe station list, sequence, frequencies, and official fare matrix into versioned `OFFICIAL` CSVs with source citation. |
 | **Ahmedabad Municipal Corporation / OGD India** | `https://data.gov.in` (AMC Smart City / transit searches) | Potential municipal transit stop lists, city infrastructure CSV/JSON datasets. | Portal search & CSV/JSON download (requires registration/API key if applicable). | **Needs Verification** (datasets may be stale, partial, or unavailable). | Indian municipal datasets on `data.gov.in` are frequently outdated or incomplete. | Query during Phase 2; incorporate only verified, non-stale datasets with exact download date recorded. |
-| **OpenStreetMap (Overpass API) & PTNA** | `https://overpass-turbo.eu/` and `https://ptna.openstreetmap.de/en/config.php?network=IN-GJ-Ahmedabad` | Stop/station lat-long coordinates, stop names, `highway=bus_stop`, `railway=station`, `subway=yes`, nearby landmarks/POIs, pedestrian paths. | Overpass QL HTTP API returning JSON/GeoJSON (ODbL license, attribution required). | **Needs Verification** (query capability confirmed; completeness for all AMTS/BRTS stops in Ahmedabad unverified). | Community-mapped data may have missing AMTS stops or outdated tags. | Run scoped Overpass QL queries for Ahmedabad bounding area; cross-verify coordinates against field observations; attribute OpenStreetMap contributors. |
+| **OpenStreetMap (Overpass API) & PTNA** | `https://overpass-turbo.eu/` and `https://ptna.openstreetmap.de/en/config.php?network=IN-GJ-Ahmedabad` | Candidate stop/station lat-long coordinates, stop names, `highway=bus_stop`, `railway=station`, `subway=yes`, nearby landmarks/POIs, pedestrian paths. | Overpass QL HTTP API returning JSON/GeoJSON (ODbL license, attribution required). | **Needs Verification** (query capability confirmed; completeness unverified; community data staged as unverified external reference). | Community-mapped data may have missing/outdated AMTS stops and is not authoritative without verification. | Stage with source-lineage metadata (`verification_status = UNVERIFIED_EXTERNAL_REFERENCE`); promote only after independent official or field verification (preserving ODbL attribution); exclude unverified items from authoritative routing/fares. |
 | **Original Commuter Survey & Field Audits** | Internal Google Form / MS Form + CSV export | Origin, destination, modes, departure slot, duration, wait time, fare, walk distance, transfers, preferences, stop facilities/landmarks. | Structured survey + direct field observation logs. | **Planned (Phase 2)** | Small academic sample size; self-reported time/distance estimation bias. | Validate, clean, anonymize, and classify strictly as `FIELD_COLLECTED`. |
 | **Synthetic Mobility Generator** | Internal Python generator script | Large-scale multi-day journey logs, peak/off-peak stress scenarios. | Deterministic seeded Python + NumPy generator. | **Planned (Phase 2/7)** | Not empirical Ahmedabad behavior. | Classify strictly as `SIMULATED` and isolate in UI/analytics. |
 
@@ -273,15 +288,15 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Confirm `DEC-03` (Leaflet.js and Chart.js CDN/local vendor approval under Frontend syllabus).
 - [ ] Confirm `DEC-04` (defer ML to separately approved extension vs pure algorithmic/statistical estimation).
 - [ ] Confirm `DEC-05` (survey consent wording, anonymization rules, and target sample size of 60–120).
-- [ ] Define exact functional & non-functional requirements in `docs/requirements.md`.
-- [ ] Document system architecture, process boundaries, and DB-shared integration flow in `docs/architecture.md`.
-- [ ] Record all finalized stack choices and rationales in `docs/tech_decisions.md`.
-- [ ] Create the complete academic syllabus-to-feature traceability matrix (OOP, NumPy, DS, DBMS, Frontend, Analytics).
-- [ ] Define the Ahmedabad core corridor coverage boundary (Metro corridors, BRTS corridors, primary AMTS trunk/feeder routes).
-- [ ] Establish the Data Classification policy (`OFFICIAL`, `FIELD_COLLECTED`, `DERIVED`, `SIMULATED`) scoped to transportation, journey, survey, scenario, and analytical evidence records (excluding unrelated auth/audit tables) and define UI badging standards.
-- [ ] Define the overall journey scoring formula weights, configurable peak-hour windows, and configurable route reliability parameters (distinguishing estimated reliability + confidence indicator from measured on-time performance).
-- [ ] Finalize the planned supporting documents register (see Section 10 of this roadmap).
-- [ ] Define acceptance criteria, benchmark environment/dataset conditions, and verification commands for Phases 1–14 in `docs/testing_plan.md`.
+- [x] Define exact functional & non-functional requirements in `docs/requirements.md`.
+- [x] Document system architecture, process boundaries, and DB-shared integration flow in `docs/architecture.md`.
+- [x] Draft baseline stack choices, decision proposals, and rationales in `docs/tech_decisions.md` (finalization pending `DEC-01`–`DEC-05` approvals).
+- [x] Create the preliminary academic syllabus-to-feature traceability matrix in `docs/syllabus_mapping_draft.md` (final file/symbol mapping scheduled for Phase 14).
+- [x] Define the provisional Ahmedabad pilot corridor coverage strategy and objective selection criteria (`docs/architecture.md` Section 8.2; exact routes/stops pending Phase 2 verification).
+- [x] Establish the Data Classification policy (`OFFICIAL`, `FIELD_COLLECTED`, `DERIVED`, `SIMULATED`) scoped to transportation, journey, survey, scenario, and analytical evidence records (excluding unrelated auth/audit tables) and define UI badging standards.
+- [x] Define the provisional overall journey scoring formula weights, edge-case rules (neutral `0.5` for zero-range dimensions across `|C| >= 2`, `N/A` comparative score for single candidate `|C| == 1`, query-relative interpretation), configurable peak-hour windows, and configurable route reliability parameters (distinguishing estimated reliability + separate confidence indicator from measured on-time performance).
+- [x] Finalize the planned supporting documents register (see Section 10 of this roadmap).
+- [x] Define acceptance criteria, benchmark environment/dataset conditions, and verification commands for Phases 1–14 in `docs/testing_plan.md`.
 - [ ] Obtain team/guide sign-off on Phase 0 baseline before writing application code.
 
 ---
@@ -313,10 +328,10 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Inspect Janmarg / BRTS portals (`janmarg.in`, `ajl.ahmedabadcity.gov.in`) and Mobility Database feed `mdb-3131` (`amd-gtfs`) to verify license, last-updated date, stop count, and route accuracy.
 - [ ] Inspect GMRC Ahmedabad Metro portal (`gujaratmetrorail.com`) for Blue & Red Line station lists, interchange rules (Old High Court), train frequencies, and distance-based fare slabs.
 - [ ] Search `data.gov.in` for Ahmedabad Municipal Corporation / transit datasets and verify usability and currency.
-- [ ] Run scoped Overpass QL queries (`overpass-turbo.eu` / Overpass API) and check PTNA `IN-GJ-Ahmedabad` for stop coordinates (`lat`, `lon`), names, and nearby landmarks/POIs.
+- [ ] Run scoped Overpass QL queries (`overpass-turbo.eu` / Overpass API) and check PTNA `IN-GJ-Ahmedabad` into an **unverified external reference staging dataset** with full source-lineage metadata (`source_origin`, `source_url`, `source_license`, `source_accessed_at`, `source_record_id`, `attribution`, `verification_status`).
 - [ ] Record all verified findings, URLs, access dates, formats, and limitations in `docs/data_source_register.md`.
 - [ ] Transcribe/export verified `OFFICIAL` AMTS, BRTS, and Metro route, stop, schedule, and fare tables into `data/raw/official/` with source-citation metadata.
-- [ ] Perform lawful direct field observations for priority interchange stops (available facilities like shelter/seating/ticket counter/parking, nearby landmarks, walking path distances between connected AMTS/BRTS/Metro stops) without recording ratings, reviews, or verification timestamps.
+- [ ] Independently verify any OSM-referenced candidate stops/connections via official sources or lawful direct field observations (recording facilities, landmarks, and walking paths without ratings, reviews, or verification timestamps) before promoting them into canonical `OFFICIAL` or `FIELD_COLLECTED` datasets; exclude unverified records from authoritative routing/fares.
 
 #### 2B. Original Commuter Survey
 - [ ] Draft commuter survey questionnaire (`docs/survey_questionnaire.md`) covering only approved fields: origin, destination, modes used, departure time slot, approximate duration, waiting time, travel expenses, walking distance, transfers, travel preferences, and optional voluntary non-account-category demographic fields.
@@ -495,17 +510,17 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 ### Phase 9 — What-If Scenario Simulator
 **Goal:** Deliver interactive before-and-after mobility simulations powered by the NumPy engine and dynamic graph updates.
 
-- [ ] Design `WhatIfScenario` data model & DB persistence schema (scenario name, target route/mode/corridor, walking reduction %, waiting-time reduction %, fare delta/comparison, baseline vs simulated scores).
+- [ ] Design `WhatIfScenario` data model & DB persistence schema (scenario name, target route/mode/corridor, walking reduction % `0–100%`, waiting-time reduction % `0–100%`, configurable `fare_change_percent` provisional simulator bounds `-100%` to `+100%`, baseline vs simulated scores).
 - [ ] Implement **walking-distance reduction simulation** (adjusting transfer/access walking meters and recalculating walk time + score).
 - [ ] Implement **waiting-time reduction simulation** (modeling improved headway/frequency and recalculating total duration + reliability + score).
-- [ ] Implement **transportation expense comparison** (comparing baseline vs simulated fare structures or mode shifts).
+- [ ] Implement **transportation expense comparison** using `fare_change_percent` (`-100%` to `+100%`, where `-100%` reduces fare to zero, `0%` leaves fare unchanged, and `+100%` doubles baseline fare), ensuring simulated fares never become negative and original baseline fares remain unchanged.
 - [ ] Implement **route score recalculation** using Phase 7 vectorized weighted scoring engine.
 - [ ] Implement **travel-time comparison** and **before-and-after delta tables** (absolute & percentage change).
-- [ ] Build interactive parameter controls (sliders, mode/route selectors, preference weight adjustments) in Streamlit (`streamlit_app/pages/what_if_simulator.py`).
+- [ ] Build interactive parameter controls (sliders enforcing `min`/`max` bounds: `0–100%` for reductions, `-100` to `+100` for `fare_change_percent`, clearly showing active percentage and resulting simulated fare; mode/route selectors; preference weight adjustments) in Streamlit (`streamlit_app/pages/what_if_simulator.py`).
 - [ ] Render **dynamic before-and-after comparison graphs** (grouped bars, radar/multi-metric comparison, duration breakdown stacked bars) updating live on parameter change.
-- [ ] Expose What-If simulation calculation via the Python HTTP JSON API (`POST /api/simulations/what-if`) so the HTML/JS frontend can also run interactive simulations.
+- [ ] Expose What-If simulation calculation via the Python HTTP JSON API (`POST /api/simulations/what-if`) validating all parameters independently on the backend and rejecting out-of-range inputs (`fare_change_percent < -100` or `> +100`; reductions `< 0` or `> 100`) with HTTP `400` structured validation errors (never silently clamping).
 - [ ] Enforce explicit `SIMULATED` classification banner on all What-If outputs and saved scenario records, clearly separating simulated projections from empirical baseline trends and showing an insufficient-data notice if baseline real observations are sparse.
-- [ ] Write unit tests verifying monotonic score/duration changes under parameter reductions and zero division / boundary clamping (0%–100%).
+- [ ] Write unit tests verifying exact `0%`/`100%` reduction and `-100%`/`0%`/`+100%` `fare_change_percent` boundary execution, out-of-range rejection with HTTP `400` structured validation errors (no silent API clamping), non-negative simulated fares with unchanged baseline fares, monotonic score/duration changes, and zero-division safety.
 
 ---
 
@@ -520,7 +535,7 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Implement **Transport Stop Intelligence Directory** (search & filter by mode/area, sorting, pagination, stop detail modal showing facilities, nearby landmarks, and connected stops with walking distances — zero ratings/reviews/timestamps).
 - [ ] Implement **Interactive Map Component** (`DEC-03`: Leaflet.js + OSM tiles or Canvas/SVG fallback) displaying Ahmedabad stops, route polylines, and transfer walk links.
 - [ ] Implement **Interactive Web Charts** on `dashboard.html` and `simulator.html` (Chart.js if `DEC-03` approved, or interactive Canvas/SVG + backend Matplotlib endpoints) with explicit `OFFICIAL`/`FIELD_COLLECTED`/`DERIVED`/`SIMULATED` badges, survey-derived labels, and insufficient-data empty states for sparse daily/monthly series.
-- [ ] Implement **What-If Simulator UI** in `simulator.html` with interactive sliders, dynamic chart updates, and before-and-after comparison cards.
+- [ ] Implement **What-If Simulator UI** in `simulator.html` with interactive sliders (`0–100%` walk/wait reductions; `-100` to `+100` for `fare_change_percent` displaying active percentage and resulting simulated fare), dynamic chart updates, and before-and-after comparison cards.
 - [ ] Implement reusable JS utilities for **search, multi-column sorting, and client/server pagination** on stops, routes, and history tables.
 - [ ] Implement Bootstrap **modals and confirmation dialogs** (e.g., confirm delete favourite, confirm admin deletion, logout confirmation).
 - [ ] Implement centralized **notifications/toasts/alerts** and **loading spinners/skeletons** during async Fetch calls.
@@ -621,17 +636,18 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 
 | Planned Path | Purpose | Target Phase |
 |---|---|---|
-| `docs/requirements.md` | Formal functional & non-functional requirements, excluded scope boundaries, scoring formula specification. | Phase 0 |
-| `docs/architecture.md` | System architecture, component diagrams, HTTP API contract, Streamlit/DB boundary, NumPy tensor shapes. | Phase 0 |
-| `docs/tech_decisions.md` | Recorded outcomes for `DEC-01`–`DEC-05`, trade-offs, and syllabus compliance sign-offs. | Phase 0 |
+| `docs/requirements.md` | Formal functional & non-functional requirements, excluded scope boundaries, scoring formula specification. | Phase 0 (Drafted) |
+| `docs/architecture.md` | System architecture, component diagrams, HTTP API contract, Streamlit/DB boundary, NumPy tensor shapes. | Phase 0 (Drafted) |
+| `docs/tech_decisions.md` | Decision & blocker register for `DEC-01`–`DEC-05` and `BLK-01`–`BLK-02`, trade-offs, and approval statuses. | Phase 0 (Drafted) |
+| `docs/syllabus_mapping_draft.md` | Preliminary Phase 0 academic syllabus-to-feature traceability matrix (FSD-I, Python-I, DS, DBMS). | Phase 0 (Drafted) |
+| `docs/testing_plan.md` | Unit, DS, DB, API, UI, security, and scope-compliance test strategy and exact planned verification commands. | Phase 0 (Drafted) / 13 |
 | `docs/setup_guide.md` | Step-by-step Windows/Linux/macOS installation, venv, DB setup, seeding, and run instructions. | Phase 1 / 14 |
 | `docs/data_source_register.md` | Verified URLs, access dates, formats, licenses, limitations, and lawful collection logs for Ahmedabad transit sources. | Phase 2 |
 | `docs/survey_questionnaire.md` | Final commuter survey questions, consent text, anonymization & sampling protocol. | Phase 2 |
 | `docs/data_dictionary.md` | Schema definitions, units, valid ranges, missing-value policies, and `data_source_type` rules for all CSVs. | Phase 2 |
 | `docs/database_design.md` | ER diagram, 1NF→BCNF normalization proofs, SQL object catalog, transaction & `EXPLAIN` benchmarks. | Phase 3 |
 | `docs/model_documentation.md` | Justification for statistical estimation vs separately approved ML extension (features, split, metrics, artifacts, limitations). | Phase 6 / 14 |
-| `docs/testing_plan.md` | Unit, DS, DB, API, UI, security, and scope-compliance test strategy and exact verification commands. | Phase 0 / 13 |
-| `docs/syllabus_mapping.md` | Traceability matrix mapping every academic syllabus requirement to verified file paths and symbols. | Phase 14 |
+| `docs/syllabus_mapping.md` | Final verified traceability matrix mapping every academic syllabus requirement to exact file paths and symbols. | Phase 14 |
 
 ---
 
