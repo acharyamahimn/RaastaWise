@@ -15,7 +15,7 @@
 | Phase | Title | Total Tasks | Completed | Blocked | Status |
 |---|---|---:|---:|---:|---|
 | Phase 0 | Planning, Requirements & Architecture | 16 | 9 | 7 | In Progress (Pending Approvals) |
-| Phase 1 | Environment, Repository & Team Foundation | 13 | 0 | 0 | Pending |
+| Phase 1 | Environment, Repository & Team Foundation | 13 | 2 | 0 | In Progress |
 | Phase 2 | Data Collection, Survey & Preparation | 24 | 0 | 0 | Pending |
 | Phase 3 | Database Design & SQL Implementation | 23 | 0 | 0 | Pending |
 | Phase 4 | Python Foundation & OOP Domain Layer | 18 | 0 | 0 | Pending |
@@ -29,7 +29,7 @@
 | Phase 12 | Administrator Dashboard & Operations | 12 | 0 | 0 | Pending |
 | Phase 13 | Testing, Security & Performance Optimization | 16 | 0 | 0 | Pending |
 | Phase 14 | Documentation, Syllabus Mapping & Final Demo | 15 | 0 | 0 | Pending |
-| **Total** | **All Phases (0–14)** | **256** | **9** | **7** | **247 Remaining** |
+| **Total** | **All Phases (0–14)** | **256** | **11** | **7** | **245 Remaining** |
 
 > **Phase 0 Note:** 9 specification/design tasks are complete; the 7 unchecked Phase 0 tasks (`Blocked = 7`) await human confirmation (team scope freeze, faculty/guide approvals on `DEC-01`–`DEC-05`, and Phase 0 sign-off).
 
@@ -45,7 +45,7 @@
 | `DEC-04` | ML Extension | Decide after Phase 2 data audit whether an **optional, separately approved ML extension** (e.g., `scikit-learn` or pure-NumPy regression for journey/wait-time estimation) is warranted by empirical data quality (provisional planning guideline: >= 500 clean labelled empirical observations) or remains strictly algorithmic/statistical. See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 6, 7 | Team + Analytics Faculty | Deferred Until Phase 2 |
 | `DEC-05` | Survey Ethics | Confirm academic department requirements for informed consent text, anonymization retention window, and sample size target (suggested initial academic target: 60–120 commuter responses). See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 2 | Team + Project Guide | Pending Faculty Approval |
 | `BLK-01` | Official Data | Downloadable official bulk datasets (CSV/GTFS/API) from AMTS, Janmarg BRTS, GMRC Metro, and AMC/`data.gov.in` have **not yet been verified** for completeness, schema, currency, or license. See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 2, 6 | Data Lead | Unverified |
-| `BLK-02` | Repository Access | Initial `main` branch was initialized and updated via PR #1 (`docs/roadmap-technical-review`). Branch protection rules and collaborator PR review settings remain to be configured by the repository owner (`acharyamahimn`). See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 1 | Repo Owner | Pending Repo Owner Confirmation |
+| `BLK-02` | Repository Workflow & Access | Project owner adopted a **main-only Git workflow**: all development happens directly on `main` with no routine task branches or pull requests. Direct write access to `main` is verified via commit/push `bed87413d60c228aff0942ded8603f7dfd8cb87c`; no branch-protection or PR-review setup is required, and contributor safety relies on mandatory sync, atomic commits, no force-pushes, and single-writer coordination on shared files. See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 1 | Repo Owner / Team | Resolved |
 
 ---
 
@@ -58,6 +58,7 @@
   - Created [docs/tech_decisions.md](docs/tech_decisions.md) (`DEC-01`–`DEC-05` and `BLK-01`–`BLK-02` with honest pending statuses).
   - Created [docs/syllabus_mapping_draft.md](docs/syllabus_mapping_draft.md) (preliminary traceability tables for FSD-I, Python-I, Data Structures, and DBMS).
   - Created [docs/testing_plan.md](docs/testing_plan.md) (16 testing categories and Phases 1–14 verification matrix).
+- **Main-Only Git Workflow Adopted (`BLK-02` Resolved):** Transitioned from historical initial PRs (PR #1 and PR #2) to the permanent **Main-Only Git Collaboration Strategy** (`bed87413d60c228aff0942ded8603f7dfd8cb87c` pushed directly to `origin/main`), verifying direct write access to `main` and completing the corresponding Phase 1 Git access and workflow tasks (2/13 Phase 1 tasks complete).
 
 ---
 
@@ -304,8 +305,8 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 ### Phase 1 — Environment, Repository & Team Foundation
 **Goal:** Configure reproducible local environments, repository structure, Git collaboration rules, and CI/lint tooling.
 
-- [ ] Confirm repository write access and branch protection expectations with repository owner (`acharyamahimn`) (`BLK-02`).
-- [ ] Adopt the collaborator Git workflow: protected `main`, short-lived feature/docs branches (`feat/<area>`, `fix/<issue>`, `docs/<topic>`), Pull Requests with >= 1 peer review, no force-push to `main`.
+- [x] Verify direct write access to `main` on `acharyamahimn/RaastaWise` (verified via direct commit and push `bed87413d60c228aff0942ded8603f7dfd8cb87c` to `origin/main`; `BLK-02` resolved).
+- [x] Adopt and verify the project-approved Main-Only Git Collaboration Workflow documented in Section 11.
 - [ ] Create root `.gitignore` excluding `.venv/`, `__pycache__/`, `*.pyc`, `.env`, local DB dumps, OS artifacts, and scratch logs.
 - [ ] Set up Python 3.11+ virtual environment (`.venv`) and `requirements.txt` / `pyproject.toml` containing only approved dependencies (`numpy`, `matplotlib`, `streamlit`, DB driver, `pytest`, linter).
 - [ ] Install and verify selected RDBMS (`PostgreSQL 16+` or `MySQL 8.0+`) locally and configure `.env.example` (never commit real credentials).
@@ -316,7 +317,7 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Document local setup steps for Windows PowerShell and macOS/Linux in `docs/setup_guide.md` (draft).
 - [ ] Verify Streamlit boots cleanly (`streamlit --version` / hello smoke check).
 - [ ] Verify Python `ThreadingHTTPServer` serves a minimal static test page without errors.
-- [ ] Tag or merge Phase 1 foundation milestone via Pull Request on GitHub.
+- [ ] Commit and push the completed, verified Phase 1 foundation milestone directly to `origin/main`.
 
 ---
 
@@ -662,10 +663,11 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 
 ### B. Mandatory Pre-Task Synchronization
 Before starting every task:
-1. Run `git fetch origin`.
-2. Inspect the working tree (`git status`).
-3. Pull the latest remote state using `git pull --ff-only origin main`.
-4. Confirm that the working tree is clean before modifying files (never discard uncommitted changes, run `git reset --hard`, or automatically stash).
+1. Run `git fetch origin` to retrieve the latest remote state.
+2. Inspect the working tree (`git status`) before pulling.
+3. If unexpected uncommitted changes exist, stop and inspect/reconcile them safely before continuing—**never** discard, reset, or automatically stash collaborator work.
+4. Pull using `git pull --ff-only origin main` only when it is safe to fast-forward.
+5. Confirm that the working tree is clean before modifying files.
 
 ### C. Task Execution
 - Follow `roadmap.md` and the installed Gravitas skill (`.agents/skills/gravitas/SKILL.md`).

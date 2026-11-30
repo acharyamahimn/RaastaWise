@@ -16,7 +16,7 @@
 | `DEC-04` | Machine Learning Extension Scope | No mandatory ML; algorithmic/statistical core; optional post-Phase 2 ML extension only if justified | Yes (Analytics Faculty + Team) | **Deferred Until Phase 2** | Analytics Lead |
 | `DEC-05` | Commuter Survey Ethics & Sample Protocol | Anonymous, consent-gated survey (suggested initial target: 60–120 responses) | Yes (Project Guide / Dept) | **Pending Faculty Approval** | Data & Survey Lead |
 | `BLK-01` | Official Ahmedabad Transit Data Availability | Lawful verification in Phase 2 + scoped corridor fallback if bulk feeds unavailable | N/A (External Fact Check) | **Unverified** | Data Lead |
-| `BLK-02` | GitHub Repository Governance & Branch Protection | PR-only merges to `main`, >= 1 peer review, no force-push | Yes (Repo Owner action) | **Pending Repo Owner Confirmation** | Repository Owner (`acharyamahimn`) |
+| `BLK-02` | Git Collaboration Workflow & Direct `main` Access | Main-only workflow: direct development on `main`, mandatory sync, atomic commits, no force-push, single-writer coordination | Confirmed by Project Owner | **Resolved** | Repository Owner (`acharyamahimn`) & Team |
 
 ---
 
@@ -150,19 +150,22 @@
 
 ---
 
-## `BLK-02` — GitHub Repository Governance & Branch Protection
+## `BLK-02` — Git Collaboration Workflow & Direct `main` Access
 
 - **ID:** `BLK-02`
-- **Decision / Blocker Title:** Branch Protection, Collaborator Access, and PR Review Policy on `acharyamahimn/RaastaWise`
-- **Context:** `main` is initialized with `roadmap.md` and Pull Request #1 (`docs/roadmap-technical-review`), and two or more collaborators will contribute concurrently across Phases 1–14. Automated tooling cannot and must not alter repository settings or branch protection rules.
+- **Decision / Blocker Title:** Main-Only Git Collaboration Workflow and Direct `main` Write Access on `acharyamahimn/RaastaWise`
+- **Context:** Following historical initialization and Phase 0 setup (completed via historical PR #1 and PR #2), the project owner discontinued branch-based development and adopted a **main-only Git workflow** for all ongoing RaastaWise development. Direct write access to `main` was verified by commit and direct push `bed87413d60c228aff0942ded8603f7dfd8cb87c` (`docs: adopt main-only collaboration workflow`) to `origin/main`.
 - **Available Options:**
-  1. Repository owner configures GitHub branch protection on `main` (require PR before merging, require >= 1 approving review, block force pushes and branch deletion).
-  2. Team relies purely on manual convention without GitHub-enforced protection.
-- **Recommended Option:** **Option 1** — Repository owner enables GitHub branch protection on `main` alongside team adherence to short-lived `feat/*`, `fix/*`, `docs/*` branches.
-- **Rationale:** Prevents accidental direct pushes, force-pushes, or overwritten collaborator commits on `main`.
-- **Advantages:** Enforces code review and clean commit history automatically.
-- **Disadvantages:** Minor PR turnaround overhead for small fixes.
-- **Dependencies:** Phase 1 team setup and all subsequent merge workflows.
-- **Approval Required:** Repository Owner (`acharyamahimn`) configuration action.
-- **Current Status:** **Pending Repo Owner Confirmation** (Open).
-- **Responsible Person or Role:** Repository Owner (`acharyamahimn`).
+  1. **Main-Only Direct Workflow (Selected):** All development happens directly on `main` with mandatory pre-task sync (`git fetch origin` + `git status` + `git pull --ff-only origin main`), small atomic commits, direct pushes to `origin/main`, no force-pushes or shared-history rewriting, and single-writer coordination on shared files.
+  2. **Branch-and-PR Workflow (Discontinued):** Routine `feat/*`, `fix/*`, `docs/*` branches and pull requests for individual tasks.
+- **Recommended / Adopted Option:** **Option 1 — Main-Only Direct Workflow** (selected by project owner; no routine feature/documentation/fix branches, no routine pull requests, and no branch-protection or PR-review setup required).
+- **Rationale:** Matches the project owner's explicit workflow choice for a small academic team, eliminates branch/PR overhead, and preserves safety through disciplined pre-task synchronization, atomic commits, non-destructive conflict reconciliation, and single-writer file coordination.
+- **Advantages:**
+  - Simple, transparent commit history directly on `main`.
+  - Lower collaboration friction while preserving safety via mandatory `ff-only` sync and test verification before push.
+- **Disadvantages:**
+  - Collaborators must coordinate carefully on shared files (`sql/01_schema.sql`, `roadmap.md`, `raastawise_core/`) and never push unverified or broken code to `main`.
+- **Dependencies:** All Phases (1–14) commit and push procedures (Section 11 of `roadmap.md`).
+- **Approval Required:** Confirmed by Project Owner (discontinuing branch/PR workflow); direct write access verified via `bed87413d60c228aff0942ded8603f7dfd8cb87c` (no GitHub repository settings were modified by tooling).
+- **Current Status:** **Resolved**.
+- **Responsible Person or Role:** Repository Owner (`acharyamahimn`) & Team.
