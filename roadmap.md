@@ -14,7 +14,7 @@
 
 | Phase | Title | Total Tasks | Completed | Blocked | Status |
 |---|---|---:|---:|---:|---|
-| Phase 0 | Planning, Requirements & Architecture | 16 | 0 | 0 | Pending |
+| Phase 0 | Planning, Requirements & Architecture | 16 | 9 | 7 | In Progress (Pending Approvals) |
 | Phase 1 | Environment, Repository & Team Foundation | 13 | 0 | 0 | Pending |
 | Phase 2 | Data Collection, Survey & Preparation | 24 | 0 | 0 | Pending |
 | Phase 3 | Database Design & SQL Implementation | 23 | 0 | 0 | Pending |
@@ -29,7 +29,9 @@
 | Phase 12 | Administrator Dashboard & Operations | 12 | 0 | 0 | Pending |
 | Phase 13 | Testing, Security & Performance Optimization | 16 | 0 | 0 | Pending |
 | Phase 14 | Documentation, Syllabus Mapping & Final Demo | 15 | 0 | 0 | Pending |
-| **Total** | **All Phases (0–14)** | **256** | **0** | **0** | **Initialized** |
+| **Total** | **All Phases (0–14)** | **256** | **9** | **7** | **247 Remaining** |
+
+> **Phase 0 Note:** 9 specification/design tasks are complete; the 7 unchecked Phase 0 tasks (`Blocked = 7`) await human confirmation (team scope freeze, faculty/guide approvals on `DEC-01`–`DEC-05`, and Phase 0 sign-off).
 
 ---
 
@@ -37,19 +39,25 @@
 
 | ID | Category | Item / Question | Impact | Owner | Status |
 |---|---|---|---|---|---|
-| `DEC-01` | Database | Choose primary RDBMS: **PostgreSQL 16+** (recommended for SQL strictness, `EXPLAIN ANALYZE`, window functions) vs **MySQL 8.0+** (if DBMS syllabus mandates MySQL Workbench / MySQL procedural syntax). | Phase 3, 11 | Team + DBMS Faculty | Open |
-| `DEC-02` | Integration | Confirm whether the Python HTTP controller uses **Python stdlib `http.server.ThreadingHTTPServer`** (zero external framework dependencies, default recommendation) OR whether **Flask / FastAPI** is permitted by faculty as a lightweight JSON API. | Phase 1, 11 | Team + Web/Python Faculty | Open |
-| `DEC-03` | Frontend Libraries | Confirm whether **Leaflet.js** (for interactive maps) and **Chart.js** (for interactive JS charts alongside Matplotlib) via CDN/local vendor are permitted under the Frontend syllabus, or whether interactive JS visualizations should consume backend-generated SVG/Matplotlib/HTML Canvas directly. | Phase 10 | Team + Frontend Faculty | Open |
-| `DEC-04` | ML Extension | Decide after Phase 2 data audit whether an **optional, separately approved ML extension** (e.g., `scikit-learn` or pure-NumPy regression for journey/wait-time estimation) is warranted by empirical data quality (provisional planning guideline: >= 500 clean labelled empirical observations) or remains strictly algorithmic/statistical. | Phase 6, 7 | Team + Analytics Faculty | Open |
-| `DEC-05` | Survey Ethics | Confirm academic department requirements for informed consent text, anonymization retention window, and sample size target (suggested initial academic target: 60–120 commuter responses). | Phase 2 | Team + Project Guide | Open |
-| `BLK-01` | Official Data | Downloadable official bulk datasets (CSV/GTFS/API) from AMTS, Janmarg BRTS, GMRC Metro, and AMC/`data.gov.in` have **not yet been verified** for completeness, schema, currency, or license. | Phase 2, 6 | Data Lead | Unverified |
-| `BLK-02` | Repository Access | Initial `main` branch was empty and has now been initialized with `roadmap.md`. Branch protection rules and collaborator PR review settings remain to be configured by the repository owner (`acharyamahimn`). | Phase 1 | Repo Owner | Open |
+| `DEC-01` | Database | Choose primary RDBMS: **PostgreSQL 16+** (recommended baseline) vs **MySQL 8.0+** (if DBMS syllabus mandates MySQL Workbench / MySQL procedural syntax). See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 3, 11 | Team + DBMS Faculty | Pending Faculty Approval |
+| `DEC-02` | Integration | Confirm whether the Python HTTP controller uses **Python stdlib `http.server.ThreadingHTTPServer`** (zero external framework dependencies, baseline recommendation for local demo only) OR whether **Flask / FastAPI** is permitted by faculty as a lightweight JSON API. See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 1, 11 | Team + Web/Python Faculty | Pending Faculty Approval |
+| `DEC-03` | Frontend Libraries | Confirm whether **Leaflet.js** (for interactive maps) and **Chart.js** (for interactive JS charts alongside Matplotlib) via CDN/local vendor are permitted under the Frontend syllabus, or whether interactive JS visualizations should use HTML5 Canvas/SVG + Matplotlib endpoints. See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 10 | Team + Frontend Faculty | Pending Faculty Approval |
+| `DEC-04` | ML Extension | Decide after Phase 2 data audit whether an **optional, separately approved ML extension** (e.g., `scikit-learn` or pure-NumPy regression for journey/wait-time estimation) is warranted by empirical data quality (provisional planning guideline: >= 500 clean labelled empirical observations) or remains strictly algorithmic/statistical. See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 6, 7 | Team + Analytics Faculty | Deferred Until Phase 2 |
+| `DEC-05` | Survey Ethics | Confirm academic department requirements for informed consent text, anonymization retention window, and sample size target (suggested initial academic target: 60–120 commuter responses). See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 2 | Team + Project Guide | Pending Faculty Approval |
+| `BLK-01` | Official Data | Downloadable official bulk datasets (CSV/GTFS/API) from AMTS, Janmarg BRTS, GMRC Metro, and AMC/`data.gov.in` have **not yet been verified** for completeness, schema, currency, or license. See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 2, 6 | Data Lead | Unverified |
+| `BLK-02` | Repository Access | Initial `main` branch was initialized and updated via PR #1 (`docs/roadmap-technical-review`). Branch protection rules and collaborator PR review settings remain to be configured by the repository owner (`acharyamahimn`). See [docs/tech_decisions.md](docs/tech_decisions.md). | Phase 1 | Repo Owner | Pending Repo Owner Confirmation |
 
 ---
 
 ## 3. Completed Milestones
 
-- _No implementation milestones completed yet. Only roadmap initialization (`roadmap.md`) has been performed._
+- **Roadmap Initialization & Technical Review (Merged to `main` via PR #1):** Established the 15-phase master roadmap (`roadmap.md`), fixed scope guardrails, server-managed `HttpOnly` cookie + CSRF security model, group/time-aware ML validation rules, configurable reliability design, and data sufficiency/classification standards.
+- **Phase 0 Foundation Documentation Drafted (9/16 Phase 0 tasks completed; 7 pending team/faculty sign-off):**
+  - Created [docs/requirements.md](docs/requirements.md) (`FR-001`–`FR-038`, `NFR-001`–`NFR-011`, roles, use cases, provenance rules, acceptance criteria).
+  - Created [docs/architecture.md](docs/architecture.md) (system architecture, Mermaid diagram, 8 data flows, cookie/CSRF security model, provisional Ahmedabad pilot criteria, and configurable 6-metric journey scoring formula).
+  - Created [docs/tech_decisions.md](docs/tech_decisions.md) (`DEC-01`–`DEC-05` and `BLK-01`–`BLK-02` with honest pending statuses).
+  - Created [docs/syllabus_mapping_draft.md](docs/syllabus_mapping_draft.md) (preliminary traceability tables for FSD-I, Python-I, Data Structures, and DBMS).
+  - Created [docs/testing_plan.md](docs/testing_plan.md) (16 testing categories and Phases 1–14 verification matrix).
 
 ---
 
@@ -273,15 +281,15 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Confirm `DEC-03` (Leaflet.js and Chart.js CDN/local vendor approval under Frontend syllabus).
 - [ ] Confirm `DEC-04` (defer ML to separately approved extension vs pure algorithmic/statistical estimation).
 - [ ] Confirm `DEC-05` (survey consent wording, anonymization rules, and target sample size of 60–120).
-- [ ] Define exact functional & non-functional requirements in `docs/requirements.md`.
-- [ ] Document system architecture, process boundaries, and DB-shared integration flow in `docs/architecture.md`.
-- [ ] Record all finalized stack choices and rationales in `docs/tech_decisions.md`.
-- [ ] Create the complete academic syllabus-to-feature traceability matrix (OOP, NumPy, DS, DBMS, Frontend, Analytics).
-- [ ] Define the Ahmedabad core corridor coverage boundary (Metro corridors, BRTS corridors, primary AMTS trunk/feeder routes).
-- [ ] Establish the Data Classification policy (`OFFICIAL`, `FIELD_COLLECTED`, `DERIVED`, `SIMULATED`) scoped to transportation, journey, survey, scenario, and analytical evidence records (excluding unrelated auth/audit tables) and define UI badging standards.
-- [ ] Define the overall journey scoring formula weights, configurable peak-hour windows, and configurable route reliability parameters (distinguishing estimated reliability + confidence indicator from measured on-time performance).
-- [ ] Finalize the planned supporting documents register (see Section 10 of this roadmap).
-- [ ] Define acceptance criteria, benchmark environment/dataset conditions, and verification commands for Phases 1–14 in `docs/testing_plan.md`.
+- [x] Define exact functional & non-functional requirements in `docs/requirements.md`.
+- [x] Document system architecture, process boundaries, and DB-shared integration flow in `docs/architecture.md`.
+- [x] Draft baseline stack choices, decision proposals, and rationales in `docs/tech_decisions.md` (finalization pending `DEC-01`–`DEC-05` approvals).
+- [x] Create the preliminary academic syllabus-to-feature traceability matrix in `docs/syllabus_mapping_draft.md` (final file/symbol mapping scheduled for Phase 14).
+- [x] Define the provisional Ahmedabad pilot corridor coverage strategy and objective selection criteria (`docs/architecture.md` Section 8.2; exact routes/stops pending Phase 2 verification).
+- [x] Establish the Data Classification policy (`OFFICIAL`, `FIELD_COLLECTED`, `DERIVED`, `SIMULATED`) scoped to transportation, journey, survey, scenario, and analytical evidence records (excluding unrelated auth/audit tables) and define UI badging standards.
+- [x] Define the provisional overall journey scoring formula weights, configurable peak-hour windows, and configurable route reliability parameters (distinguishing estimated reliability + confidence indicator from measured on-time performance).
+- [x] Finalize the planned supporting documents register (see Section 10 of this roadmap).
+- [x] Define acceptance criteria, benchmark environment/dataset conditions, and verification commands for Phases 1–14 in `docs/testing_plan.md`.
 - [ ] Obtain team/guide sign-off on Phase 0 baseline before writing application code.
 
 ---
@@ -621,17 +629,18 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 
 | Planned Path | Purpose | Target Phase |
 |---|---|---|
-| `docs/requirements.md` | Formal functional & non-functional requirements, excluded scope boundaries, scoring formula specification. | Phase 0 |
-| `docs/architecture.md` | System architecture, component diagrams, HTTP API contract, Streamlit/DB boundary, NumPy tensor shapes. | Phase 0 |
-| `docs/tech_decisions.md` | Recorded outcomes for `DEC-01`–`DEC-05`, trade-offs, and syllabus compliance sign-offs. | Phase 0 |
+| `docs/requirements.md` | Formal functional & non-functional requirements, excluded scope boundaries, scoring formula specification. | Phase 0 (Drafted) |
+| `docs/architecture.md` | System architecture, component diagrams, HTTP API contract, Streamlit/DB boundary, NumPy tensor shapes. | Phase 0 (Drafted) |
+| `docs/tech_decisions.md` | Decision & blocker register for `DEC-01`–`DEC-05` and `BLK-01`–`BLK-02`, trade-offs, and approval statuses. | Phase 0 (Drafted) |
+| `docs/syllabus_mapping_draft.md` | Preliminary Phase 0 academic syllabus-to-feature traceability matrix (FSD-I, Python-I, DS, DBMS). | Phase 0 (Drafted) |
+| `docs/testing_plan.md` | Unit, DS, DB, API, UI, security, and scope-compliance test strategy and exact planned verification commands. | Phase 0 (Drafted) / 13 |
 | `docs/setup_guide.md` | Step-by-step Windows/Linux/macOS installation, venv, DB setup, seeding, and run instructions. | Phase 1 / 14 |
 | `docs/data_source_register.md` | Verified URLs, access dates, formats, licenses, limitations, and lawful collection logs for Ahmedabad transit sources. | Phase 2 |
 | `docs/survey_questionnaire.md` | Final commuter survey questions, consent text, anonymization & sampling protocol. | Phase 2 |
 | `docs/data_dictionary.md` | Schema definitions, units, valid ranges, missing-value policies, and `data_source_type` rules for all CSVs. | Phase 2 |
 | `docs/database_design.md` | ER diagram, 1NF→BCNF normalization proofs, SQL object catalog, transaction & `EXPLAIN` benchmarks. | Phase 3 |
 | `docs/model_documentation.md` | Justification for statistical estimation vs separately approved ML extension (features, split, metrics, artifacts, limitations). | Phase 6 / 14 |
-| `docs/testing_plan.md` | Unit, DS, DB, API, UI, security, and scope-compliance test strategy and exact verification commands. | Phase 0 / 13 |
-| `docs/syllabus_mapping.md` | Traceability matrix mapping every academic syllabus requirement to verified file paths and symbols. | Phase 14 |
+| `docs/syllabus_mapping.md` | Final verified traceability matrix mapping every academic syllabus requirement to exact file paths and symbols. | Phase 14 |
 
 ---
 
