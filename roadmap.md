@@ -22,14 +22,14 @@
 | Phase 5 | Custom Data Structures & Algorithms (Python) | 19 | 0 | 0 | Pending |
 | Phase 6 | Journey Intelligence & Routing Engine | 16 | 0 | 0 | Pending |
 | Phase 7 | NumPy Numerical Mobility Analysis | 16 | 0 | 0 | Pending |
-| Phase 8 | Analytics & Visualization (Matplotlib + Streamlit) | 23 | 0 | 0 | Pending |
+| Phase 8 | Analytics & Visualization (Matplotlib + Streamlit) | 24 | 0 | 0 | Pending |
 | Phase 9 | What-If Scenario Simulator | 11 | 0 | 0 | Pending |
 | Phase 10 | Frontend Development (HTML5 / Bootstrap 5 / ES6) | 20 | 0 | 0 | Pending |
 | Phase 11 | Application Integration & Session Architecture | 13 | 0 | 0 | Pending |
 | Phase 12 | Administrator Dashboard & Operations | 12 | 0 | 0 | Pending |
 | Phase 13 | Testing, Security & Performance Optimization | 16 | 0 | 0 | Pending |
 | Phase 14 | Documentation, Syllabus Mapping & Final Demo | 15 | 0 | 0 | Pending |
-| **Total** | **All Phases (0–14)** | **255** | **0** | **0** | **Initialized** |
+| **Total** | **All Phases (0–14)** | **256** | **0** | **0** | **Initialized** |
 
 ---
 
@@ -40,8 +40,8 @@
 | `DEC-01` | Database | Choose primary RDBMS: **PostgreSQL 16+** (recommended for SQL strictness, `EXPLAIN ANALYZE`, window functions) vs **MySQL 8.0+** (if DBMS syllabus mandates MySQL Workbench / MySQL procedural syntax). | Phase 3, 11 | Team + DBMS Faculty | Open |
 | `DEC-02` | Integration | Confirm whether the Python HTTP controller uses **Python stdlib `http.server.ThreadingHTTPServer`** (zero external framework dependencies, default recommendation) OR whether **Flask / FastAPI** is permitted by faculty as a lightweight JSON API. | Phase 1, 11 | Team + Web/Python Faculty | Open |
 | `DEC-03` | Frontend Libraries | Confirm whether **Leaflet.js** (for interactive maps) and **Chart.js** (for interactive JS charts alongside Matplotlib) via CDN/local vendor are permitted under the Frontend syllabus, or whether interactive JS visualizations should consume backend-generated SVG/Matplotlib/HTML Canvas directly. | Phase 10 | Team + Frontend Faculty | Open |
-| `DEC-04` | ML Extension | Decide after Phase 2 data audit whether a **separately approved ML extension** (e.g., `scikit-learn` or pure-NumPy regression for journey/wait-time estimation) is warranted by dataset size (>= 500 clean labelled observations) or remains strictly algorithmic/statistical. | Phase 6, 7 | Team + Analytics Faculty | Open |
-| `DEC-05` | Survey Ethics | Confirm academic department requirements for informed consent text, anonymization retention window, and sample size target (recommended: 60–120 commuter responses). | Phase 2 | Team + Project Guide | Open |
+| `DEC-04` | ML Extension | Decide after Phase 2 data audit whether an **optional, separately approved ML extension** (e.g., `scikit-learn` or pure-NumPy regression for journey/wait-time estimation) is warranted by empirical data quality (provisional planning guideline: >= 500 clean labelled empirical observations) or remains strictly algorithmic/statistical. | Phase 6, 7 | Team + Analytics Faculty | Open |
+| `DEC-05` | Survey Ethics | Confirm academic department requirements for informed consent text, anonymization retention window, and sample size target (suggested initial academic target: 60–120 commuter responses). | Phase 2 | Team + Project Guide | Open |
 | `BLK-01` | Official Data | Downloadable official bulk datasets (CSV/GTFS/API) from AMTS, Janmarg BRTS, GMRC Metro, and AMC/`data.gov.in` have **not yet been verified** for completeness, schema, currency, or license. | Phase 2, 6 | Data Lead | Unverified |
 | `BLK-02` | Repository Access | Initial `main` branch was empty and has now been initialized with `roadmap.md`. Branch protection rules and collaborator PR review settings remain to be configured by the repository owner (`acharyamahimn`). | Phase 1 | Repo Owner | Open |
 
@@ -125,19 +125,27 @@ The following features are **permanently out of scope** and must not be introduc
 ### 5.2 Integration Strategy Evaluation
 | Option | Description | Pros | Cons | Recommendation |
 |---|---|---|---|---|
-| **Option A (Recommended)** | HTML5/Bootstrap 5/ES6 frontend served by Python stdlib `http.server.ThreadingHTTPServer` exposing JSON endpoints + independent Streamlit app sharing `raastawise_core/` and the SQL database. | Zero unapproved web frameworks (no Flask/FastAPI/React/Node); genuine Fetch API + async JS; clean modular Python reuse; aligns 100% with syllabus. | Manual URL routing & JSON parsing in `ThreadingHTTPServer`; two separate server processes. | **Adopt as Default** |
+| **Option A (Recommended)** | HTML5/Bootstrap 5/ES6 frontend served by Python stdlib `http.server.ThreadingHTTPServer` exposing JSON endpoints + independent Streamlit app sharing `raastawise_core/` and the SQL database. | Zero unapproved web frameworks (no Flask/FastAPI/React/Node); genuine Fetch API + async JS; clean modular Python reuse; aligns 100% with syllabus. | Manual URL routing & JSON parsing in `ThreadingHTTPServer`; two separate server processes; **local academic dev/demo only (not for direct public production exposure)**. | **Adopt as Default** |
 | **Option B (Faculty-Approved Upgrade)** | Replace `ThreadingHTTPServer` with **Flask** (or **FastAPI**) JSON API + shared DB + Streamlit. | Cleaner routing, request validation, and CORS handling. | Introduces a micro-framework outside the baseline syllabus list. | **Optional only with `DEC-02` approval** |
 | **Option C (Rejected)** | Pure Streamlit monolith attempting to embed all HTML/Bootstrap/JS views. | Single server process. | Cannot cleanly demonstrate Fetch API, `localStorage`/`sessionStorage`, Bootstrap 5 responsive UI, and RESTful JSON CRUD. | **Rejected** |
 
-### 5.3 Honest Session & Authentication Boundary
+### 5.3 Authentication, Session Security, and Process Boundaries
 - **Critical Design Constraint:** The HTML/JS web application (e.g., `http://localhost:8000`) and the Streamlit analytics workbench (e.g., `http://localhost:8501`) run as **two independent server processes** and **do not automatically share browser sessions or authentication state**.
-- **Design Solution:**
-  1. All authenticated commuter and administrator workflows (Registration, Login, Profile, Journey Planner, Stop Directory, Admin CRUD) run inside the **HTML5/JS + Python HTTP Controller** application using DB-persisted session tokens (`user_sessions` table) and `sessionStorage` / `localStorage` client state.
-  2. **Streamlit** serves the **Mobility Analytics, Matplotlib Visualization & What-If Simulation Workbench**, querying aggregated/non-PII database tables and views directly.
-  3. If an administrator opens Streamlit from the Admin Dashboard, either (a) Streamlit presents aggregated non-PII analytics with read-only DB credentials, or (b) uses an explicit, short-lived, single-use DB-backed handoff token (`?handoff=<token>`) validated against the database — never pretending cookies carry across ports automatically.
+- **Server-Managed Authentication & Cookie Security (HTML/JS + Python HTTP Controller):**
+  1. All authenticated commuter and administrator workflows (Registration, Login, Profile, Journey Planner, Stop Directory, Admin CRUD) use **server-managed authentication sessions** backed by the `user_sessions` table.
+  2. Upon login, the server generates a cryptographically random high-entropy session token (`secrets.token_urlsafe`), stores **only a cryptographic hash/digest** (e.g., SHA-256) of that token in `user_sessions` (never the raw token), and delivers the raw session identifier exclusively via an **`HttpOnly` cookie** (`Secure` when served over HTTPS, `SameSite=Lax` or stricter where compatible).
+  3. Authentication tokens are **never exposed to JavaScript** and **never stored in `localStorage` or `sessionStorage`**.
+  4. Sessions enforce idle/absolute expiration, server-side invalidation on logout, and **session identifier rotation** on login and privilege/credential changes.
+  5. All cookie-authenticated state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) enforce **CSRF protection** (e.g., per-session CSRF token validated via `X-CSRF-Token` header against the server-side session record).
+  6. **Permitted Browser Storage Only:** `localStorage` is restricted to theme, UI preferences, and non-sensitive settings; `sessionStorage` is restricted to temporary route comparison state, draft planner inputs, and other non-sensitive temporary UI state.
+- **Streamlit Authentication Boundary:**
+  1. **Streamlit** serves the **Mobility Analytics, Matplotlib Visualization & What-If Simulation Workbench** by querying **non-PII aggregated database tables and views** through **read-only database access** wherever possible.
+  2. Authentication or administrator credentials and tokens must **never** be passed through URL query parameters. If any privileged Streamlit view is ever required beyond read-only aggregated analytics, it must require its own separate, properly secured authentication flow.
+- **HTTP Server Deployment Limitation:**
+  - Python's standard-library `http.server.ThreadingHTTPServer` is intended **strictly for local academic development and demonstration**, not for direct public internet or production exposure (it lacks production-grade reverse-proxy TLS termination, DoS/slowloris hardening, and process supervision). Any future public deployment requires an explicitly approved, hardened serving and security architecture; no unapproved framework is introduced silently here.
 
 ### 5.4 Technology Choices & Rationale
-- **Frontend (`HTML5`, `CSS3`, `Bootstrap 5`, `Vanilla JS ES6`):** Directly aligns with syllabus; provides responsive grids, modals, alerts, client-side validation, `localStorage`/`sessionStorage`, and `fetch()` integration without React/Node.
+- **Frontend (`HTML5`, `CSS3`, `Bootstrap 5`, `Vanilla JS ES6`):** Directly aligns with syllabus; provides responsive grids, modals, alerts, client-side validation, non-sensitive `localStorage`/`sessionStorage` UI state, and cookie-authenticated `fetch()` integration without React/Node.
 - **Core Backend & Analytics (`Python 3.11+`, `NumPy`, `Matplotlib`, `Streamlit`):** Directly covers Python OOP, functional utilities (`lambda`, `map`, `filter`, `reduce`), file/CSV handling, custom data structures, vectorized 1D/2D/3D numerical computing, static/exportable charts, and rapid interactive simulation UI.
 - **Database (`PostgreSQL 16+` recommended, or `MySQL 8.0+` per `DEC-01`):** Full support for 1NF–BCNF normalization, foreign keys, `CHECK` constraints, views, stored procedures, SQL functions, triggers, `COMMIT`/`ROLLBACK`/`SAVEPOINT`, ACID transactions, and query plan analysis (`EXPLAIN`).
 - **Map & Chart JS Rendering (`DEC-03`):** Prefer **Leaflet.js + OpenStreetMap tiles** for interactive stop/route maps if faculty approves CDN/vendor JS; otherwise use interactive HTML5 Canvas/SVG coordinate plots backed by Python/OSM coordinates.
@@ -147,11 +155,11 @@ The following features are **permanently out of scope** and must not be introduc
 ## 6. Data Acquisition & Classification Strategy (Ahmedabad)
 
 ### 6.1 Mandatory Data Classification Standard
-Every dataset, database record (via `data_source_type` enum/column), chart, and API response must explicitly classify data into one of four categories:
+Relevant **transportation, stop/route, journey, survey, What-If scenario, and analytical evidence records** (including CSV datasets, `data_source_type` database columns, charts, and analytics API responses) must explicitly classify provenance into one of four categories. Operational, authentication, and security/audit tables unrelated to mobility provenance (such as `users`, `user_sessions`, `favourite_routes`, and `admin_activity_logs`) are **not** forced to carry a transportation `data_source_type` classification.
 1. **`OFFICIAL`** — Verified official agency schedules, station lists, fare slabs, or municipal open data.
 2. **`FIELD_COLLECTED`** — Original commuter survey responses and direct field observations (stop amenities, landmarks, verified walk paths).
-3. **`DERIVED`** — Computed metrics derived deterministically from official/field data (e.g., Haversine/network walking distances, transfer counts, headway averages, reliability indices).
-4. **`SIMULATED`** — Synthetic trips or parameter stress-test scenarios generated for simulation and scale testing. **Simulated data must carry an explicit visual badge/watermark and must never be presented as real Ahmedabad transit statistics.**
+3. **`DERIVED`** — Computed metrics derived deterministically from official/field data (e.g., Haversine/network walking distances, transfer counts, headway averages, estimated reliability indices).
+4. **`SIMULATED`** — Synthetic trips or parameter stress-test scenarios generated for simulation and scale testing. **Simulated data must carry an explicit visual badge/watermark and must never be presented as real Ahmedabad transit statistics or actual historical travel trends.**
 
 ### 6.2 Source Investigation Register
 
@@ -169,10 +177,10 @@ Every dataset, database record (via `data_source_type` enum/column), chart, and 
 
 ### 6.3 Lawful Data Collection Policy
 - **Zero Unauthorized Scraping:** Never scrape websites in violation of `robots.txt` or portal Terms of Service, and never bypass CAPTCHAs or anti-bot gates.
-- **Scoped Corridor Strategy (Practical Realism):** Ahmedabad has 385+ AMTS routes; manually transcribing every route without a verified GTFS feed is unrealistic for a semester project. If official bulk GTFS is incomplete or unavailable, define a **representative Ahmedabad Mobility Network** (e.g., all operational Ahmedabad Metro stations, all primary BRTS corridors, and high-frequency AMTS feeder/trunk routes serving student & commuter hubs such as Navrangpura/Gujarat University, Paldi, Lal Darwaza, Kalupur Railway Station, SG Highway, Maninagar, Sabarmati/Motera, and Vastral). Document coverage boundaries transparently.
+- **Scoped Corridor Strategy (Practical Realism):** Third-party portal summaries mention "385+ routes" for AMTS (`amdavadone.in` listing, **not yet verified against an official bulk AMTS route registry**); regardless of exact citywide count, manually transcribing an entire metropolitan bus network without a verified GTFS feed is unrealistic for a semester project. If official bulk GTFS is incomplete or unavailable, define a **representative Ahmedabad Mobility Network** (e.g., operational Ahmedabad Metro corridors, primary BRTS corridors, and high-frequency AMTS trunk/feeder routes serving major commuter hubs such as Navrangpura/Gujarat University, Paldi, Lal Darwaza, Kalupur Railway Station, SG Highway, Maninagar, Sabarmati/Motera, and Vastral). Document exact verified route counts and coverage boundaries transparently in Phase 2.
 
 ### 6.4 Original Commuter Survey Design Specification
-- **Recommended Sample Size:** Target **60–120 valid responses** (minimum viable floor: 50 after cleaning).
+- **Suggested Sample Size Target:** Provisional academic planning target of **60–120 valid responses** (suggested minimum viable floor: 50 after cleaning; cross-sectional snapshot only — does not substitute for longitudinal daily/monthly time series).
 - **Survey Method:** Online questionnaire (Google Forms / Microsoft Forms) + optional structured paper/in-person intercept at major Ahmedabad transit hubs/campuses.
 - **Consent & Ethics:** Mandatory opening consent checkbox stating academic-only purpose, voluntary participation, right to skip demographic items, and no collection of names, phone numbers, emails, or student IDs.
 - **Anonymization:** Strip form timestamps if needed to prevent correlation or retain only date + time-bucket; assign sequential/hashed `respondent_id` (`RESP-001` ...).
@@ -180,31 +188,43 @@ Every dataset, database record (via `data_source_type` enum/column), chart, and 
   `respondent_id`, `consent_given`, `origin_area`, `destination_area`, `primary_mode`, `modes_used`, `departure_time_slot`, `approx_duration_min`, `approx_wait_time_min`, `travel_expense_inr`, `walking_distance_m`, `num_transfers`, `preferred_criterion`, `commute_frequency`, `voluntary_age_group`, `submission_date`, `data_source_type` (`FIELD_COLLECTED`).
 - **Validation & Cleaning Rules:**
   - Reject rows where `consent_given != True`.
-  - Enforce numeric bounds (`duration_min` in `[5, 240]`, `wait_time_min` in `[0, 90]`, `travel_expense_inr` in `[0, 500]`, `walking_distance_m` in `[0, 5000]`, `num_transfers` in `[0, 5]`).
+  - Enforce configurable provisional sanity bounds (`duration_min` in `[5, 240]`, `wait_time_min` in `[0, 90]`, `travel_expense_inr` in `[0, 500]`, `walking_distance_m` in `[0, 5000]`, `num_transfers` in `[0, 5]` — configurable in validator config).
   - Handle missing optional values explicitly (`NaN`/NULL flagged; impute wait/walk only in `DERIVED` copies with imputation logged, never overwrite raw values).
   - Deduplicate exact/near-duplicate rapid submissions (same `submission_date`, `origin_area`, `destination_area`, `departure_time_slot`, `approx_duration_min`, `travel_expense_inr`).
 
 ---
 
-## 7. Model Training & Prediction Strategy
+## 7. Model Training, Route Reliability & Prediction Strategy
 
-### 7.1 Honest Justification Assessment
-- **Current Reality:** Real-time GPS bus telemetry and historical multi-month AVL/AFC smartcard logs from AMTS/BRTS/GMRC are not publicly verified. A small academic survey (60–120 rows) is **insufficient** to reliably train and generalize complex machine learning models without severe overfitting.
+### 7.1 Honest Justification Assessment (Algorithmic & Statistical Core)
+- **Current Reality:** Real-time GPS bus telemetry and historical multi-month AVL/AFC smartcard logs from AMTS/BRTS/GMRC are not publicly verified. A small one-time academic survey (e.g., ~60–120 rows) is **insufficient** to reliably train and generalize machine learning models without severe overfitting. Machine learning is **not** a mandatory project requirement.
 - **Primary Core Approach (No Fake ML):** RaastaWise Phase 6 will use **transparent algorithmic & statistical estimation**:
   - **Journey Duration:** `sum(segment_distance / mode_effective_speed(peak_flag)) + sum(stop_dwell) + sum(transfer_walk_time) + sum(estimated_wait_time)`.
-  - **Waiting Time:** Schedule headway-based expected wait (`headway / 2` for uniform arrivals, adjusted by peak-hour congestion/reliability multiplier calibrated from survey statistics).
-  - **Peak-Hour Estimation:** Empirical time-window multipliers (Morning Peak `08:30–11:00`, Evening Peak `17:30–20:30`, Off-Peak) computed with NumPy means, medians, and percentiles.
+  - **Waiting Time:** Schedule headway-based expected wait (`headway / 2` under uniform arrivals, adjusted by configurable peak-hour factor calibrated from empirical survey statistics when available, or clearly marked provisional assumptions otherwise).
+  - **Peak-Hour Estimation:** Configurable time-window multipliers (e.g., provisional initial window definitions such as `08:30–11:00` and `17:30–20:30`, made configurable in DB/config and calibrated against Phase 2 official timetables and survey observations) computed with NumPy means, medians, and percentiles.
+- **Route Reliability Scoring Design (Correction C):**
+  - Do **not** hardcode an unverified fixed mode hierarchy (such as `Metro > BRTS > AMTS`) as an established empirical fact.
+  - Store mode and route reliability baseline parameters as **configurable** settings in the database/config.
+  - Ground reliability weights and variances in **verified operational or field-collected evidence** wherever available; where empirical evidence is unavailable, clearly label baseline parameters as **provisional heuristic assumptions**.
+  - Explicitly distinguish an **estimated reliability score** (composite heuristic/statistical indicator) from **measured on-time performance (OTP)**, surface an accompanying **confidence / evidence-quality indicator** (`High` / `Medium` / `Low` + sample/source provenance), and never claim to measure actual service punctuality unless empirical schedule-vs-actual telemetry supports that claim.
 
-### 7.2 Separately Approved ML Extension Evaluation (`DEC-04`)
-Machine Learning will **only** be added if explicitly approved under `DEC-04` **and** dataset volume/quality gates are met (recommended >= 500 clean, non-duplicate, leakage-free observations — never pretending simulated data reflects real transit physics).
+### 7.2 Optional Separately Approved ML Extension (`DEC-04`)
+Machine Learning is **optional (not mandatory)** and will **only** be pursued if explicitly approved under `DEC-04` **and** sufficient empirical data is collected. Any observation count below (e.g., `>= 500` empirical trips) is strictly a **provisional project planning guideline**, **not** a universal scientific guarantee that a dataset is sufficient for generalization. **`SIMULATED` records must never be used as a substitute for empirical training or evaluation data.**
 
-| Candidate Task | Prediction Objective | Required Input Features | Target Variable | Minimum Dataset Gate | Split & Validation | Evaluation Metrics | Permitted Library | Key Limitations |
-|---|---|---|---|---|---|---|---|---|
-| **1. Journey Duration Prediction** | Predict door-to-door trip duration (minutes). | `mode_sequence`, `total_distance_km`, `num_stops`, `num_transfers`, `walking_distance_m`, `time_slot`, `is_peak_hour`, `day_type`. | `actual_duration_min` (float) | >= 500 empirical/validated trips; < 5% missingness. | Stratified 70% train / 15% val / 15% test + 5-fold CV (`random_state=42`). | MAE, RMSE, MAPE, $R^2$ | `scikit-learn` (or pure NumPy Ridge if `sklearn` excluded) | Sensitive to unmeasured traffic disruptions & weather. |
-| **2. Waiting-Time Estimation** | Estimate expected boarding wait time at a stop (minutes). | `stop_id`/`zone`, `mode`, `route_headway_min`, `time_slot`, `is_peak_hour`, `is_interchange`. | `observed_wait_min` (float) | >= 400 stop-level wait observations across peak/off-peak. | Time-bucket stratified 80/20 split + 5-fold CV. | MAE, RMSE, 90th-percentile error | `scikit-learn` / NumPy | Self-reported survey wait times exhibit rounding bias (5/10/15 min). |
-| **3. Peak-Hour Delay / Travel-Time Band** | Estimate peak-hour travel-time inflation factor or delay tier. | `corridor_id`, `mode`, `hour_of_day`, `baseline_offpeak_min`, `num_intersections`. | `peak_multiplier` or `delay_min` | >= 500 paired peak/off-peak corridor samples. | Group-aware split by corridor/day. | MAE, RMSE (regression) / F1 (if banded) | `scikit-learn` / NumPy | Cannot predict rare incidents without live feed. |
+**Validation & Partitioning Rules:**
+1. Distinguish **regression** (continuous targets) from **classification** (discrete classes); never apply ordinary stratification directly to continuous target values.
+2. Prefer **time-based** (chronological cutoff) or **group-aware** (`GroupShuffleSplit` / `GroupKFold`) train/validation/test separation whenever observations share respondents, routes, corridors, or time periods so observations from the same underlying trip or respondent never leak across partitions.
+3. If target binning (e.g., quantile or domain-band binning) is ever used for approximate stratification in a regression task, explicitly document the binning method and its justification in `docs/model_documentation.md`.
+4. Keep training, validation, and testing data strictly separate (fit all scalers, encoders, and imputers inside training partitions only); use cross-validation only in a way that respects relevant groups or time boundaries (`GroupKFold` / `TimeSeriesSplit`).
+5. Use **MAE** and **RMSE** as primary regression metrics; justify any secondary metric specifically for the target variable.
 
-> **Strict Rule:** RaastaWise shall **never** claim a trained ML model in UI, reports, or presentations unless reproducible training scripts, versioned datasets, evaluation metrics output, and saved model artifacts exist in the repository.
+| Candidate Task | Task Type | Prediction Objective | Required Input Features | Target Variable | Planning Guideline Gate | Split & Validation | Evaluation Metrics | Permitted Library | Key Limitations |
+|---|---|---|---|---|---|---|---|---|---|
+| **1. Journey Duration Prediction** | Regression | Predict door-to-door trip duration (minutes). | `mode_sequence`, `total_distance_km`, `num_stops`, `num_transfers`, `walking_distance_m`, `time_slot`, `is_peak_hour`, `day_type`. | `actual_duration_min` (continuous float) | Provisional guideline: >= 500 empirical/validated trips; < 5% missingness (no `SIMULATED` rows). | Group-aware (`respondent_id`/`corridor_day`) or time-based 70/15/15 split + `GroupKFold` / `TimeSeriesSplit` CV (no ordinary stratification on continuous target). | **Primary:** MAE, RMSE. **Secondary (justified):** $R^2$ (explained variance) or MAPE only if durations strictly > 0. | `scikit-learn` (or pure NumPy Ridge if `sklearn` excluded) | Sensitive to unmeasured traffic disruptions & weather. |
+| **2. Waiting-Time Estimation** | Regression | Estimate expected boarding wait time at a stop (minutes). | `stop_id`/`zone`, `mode`, `route_headway_min`, `time_slot`, `is_peak_hour`, `is_interchange`. | `observed_wait_min` (continuous float) | Provisional guideline: >= 400 empirical stop-level wait observations across peak/off-peak (no `SIMULATED` rows). | Group-aware (`stop_id`/`respondent_id`) or time-based 80/20 split + `GroupKFold` / `TimeSeriesSplit` CV. | **Primary:** MAE, RMSE. **Secondary (justified):** 90th-percentile absolute error (tail wait risk). | `scikit-learn` / NumPy | Self-reported survey wait times exhibit rounding bias (5/10/15 min). |
+| **3. Peak-Hour Delay / Travel-Time Band** | Regression (or Classification if discretized) | Estimate peak-hour travel-time inflation factor (`delay_min`) or discrete delay tier. | `corridor_id`, `mode`, `hour_of_day`, `baseline_offpeak_min`, `num_intersections`. | `delay_min` (continuous) or discrete delay class | Provisional guideline: >= 500 paired empirical peak/off-peak corridor samples (no `SIMULATED` rows). | Group-aware split by `corridor_id`/`day` or chronological time split + `GroupKFold`. | **Regression:** MAE, RMSE. **Classification (only if discrete):** Macro-F1 / Confusion Matrix. | `scikit-learn` / NumPy | Cannot predict rare incidents without live telemetry feed. |
+
+> **Strict Rule:** RaastaWise shall **never** claim a trained ML model in UI, reports, or presentations unless reproducible training scripts, versioned empirical datasets, evaluation metrics output, and saved model artifacts exist in the repository.
 
 ---
 
@@ -258,10 +278,10 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Record all finalized stack choices and rationales in `docs/tech_decisions.md`.
 - [ ] Create the complete academic syllabus-to-feature traceability matrix (OOP, NumPy, DS, DBMS, Frontend, Analytics).
 - [ ] Define the Ahmedabad core corridor coverage boundary (Metro corridors, BRTS corridors, primary AMTS trunk/feeder routes).
-- [ ] Establish the Data Classification policy (`OFFICIAL`, `FIELD_COLLECTED`, `DERIVED`, `SIMULATED`) and UI badging standard.
-- [ ] Define the overall journey scoring formula weights (duration, walking distance, waiting time, fare, transfers, reliability) and preference presets.
+- [ ] Establish the Data Classification policy (`OFFICIAL`, `FIELD_COLLECTED`, `DERIVED`, `SIMULATED`) scoped to transportation, journey, survey, scenario, and analytical evidence records (excluding unrelated auth/audit tables) and define UI badging standards.
+- [ ] Define the overall journey scoring formula weights, configurable peak-hour windows, and configurable route reliability parameters (distinguishing estimated reliability + confidence indicator from measured on-time performance).
 - [ ] Finalize the planned supporting documents register (see Section 10 of this roadmap).
-- [ ] Define acceptance criteria and verification commands for Phases 1–14 in `docs/testing_plan.md`.
+- [ ] Define acceptance criteria, benchmark environment/dataset conditions, and verification commands for Phases 1–14 in `docs/testing_plan.md`.
 - [ ] Obtain team/guide sign-off on Phase 0 baseline before writing application code.
 
 ---
@@ -302,12 +322,12 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Draft commuter survey questionnaire (`docs/survey_questionnaire.md`) covering only approved fields: origin, destination, modes used, departure time slot, approximate duration, waiting time, travel expenses, walking distance, transfers, travel preferences, and optional voluntary non-account-category demographic fields.
 - [ ] Add explicit informed consent header and anonymization notice (`DEC-05`).
 - [ ] Pilot-test the survey with 5–10 respondents to verify clarity and average completion time (< 3 minutes).
-- [ ] Collect target sample (60–120 responses) and export raw CSV to `data/raw/survey_commuter_raw.csv` (stored locally/gitignored if containing raw timestamps, committing only anonymized data).
-- [ ] Build Python anonymization & deduplication pipeline producing `data/processed/survey_commuter_clean.csv` (`FIELD_COLLECTED`).
+- [ ] Collect suggested initial target sample (60–120 responses) and export raw CSV to `data/raw/survey_commuter_raw.csv` (stored locally/gitignored if containing raw timestamps, committing only anonymized data).
+- [ ] Build Python anonymization & deduplication pipeline producing `data/processed/survey_commuter_clean.csv` (`FIELD_COLLECTED`, explicitly tagged as a cross-sectional survey snapshot rather than longitudinal daily/monthly series).
 
 #### 2C. Cleaning, Validation, Derivation & Dataset Documentation
 - [ ] Define CSV schemas for `transport_modes.csv`, `transport_stops.csv`, `stop_connections.csv`, `transport_routes.csv`, `route_stops.csv`, `fare_rules.csv`, `landmarks.csv`, and `journeys_survey.csv`.
-- [ ] Implement Python CSV schema & bounds validator (`scripts/validate_datasets.py`) checking required columns, data types, coordinate bounding box for Ahmedabad (`lat ~22.90–23.25`, `lon ~72.40–72.75`), non-negative fares/distances, and valid `data_source_type`.
+- [ ] Implement Python CSV schema & bounds validator (`scripts/validate_datasets.py`) checking required columns, data types, configurable provisional Ahmedabad coordinate bounds (initial assumption `lat ~22.90–23.25`, `lon ~72.40–72.75` to be verified against OSM/official extracts), non-negative fares/distances, and valid `data_source_type`.
 - [ ] Compute `DERIVED` datasets: pairwise walking distances between nearby stops (Haversine + pedestrian factor), route total distances, baseline off-peak durations, and initial reliability baselines.
 - [ ] Build deterministic, seeded `SIMULATED` dataset generator (`scripts/generate_simulated_journeys.py`) for stress-testing analytics and What-If scenarios, tagging every row `data_source_type = SIMULATED`.
 - [ ] Document every table, column, unit, allowed range, missing-value rule, and classification label in `docs/data_dictionary.md`.
@@ -323,9 +343,9 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 ### Phase 3 — Database Design & SQL Implementation
 **Goal:** Design a BCNF-compliant relational database demonstrating every required DBMS concept and seed it with classified Phase 2 data.
 
-- [ ] Design the complete Entity-Relationship (ER) Diagram covering all entities (`users`, `user_sessions`, `transport_modes`, `transport_stops`, `stop_facilities`, `landmarks`, `stop_connections`, `transport_routes`, `route_stops`, `fare_rules`, `journeys`, `journey_segments`, `favourite_routes`, `commuter_surveys`, `what_if_scenarios`, `admin_activity_logs`).
+- [ ] Design the complete Entity-Relationship (ER) Diagram covering all entities (`users`, `user_sessions` storing `token_hash` only, `transport_modes`, `transport_stops`, `stop_facilities`, `landmarks`, `stop_connections`, `transport_routes`, `route_stops`, `fare_rules`, `journeys`, `journey_segments`, `favourite_routes`, `commuter_surveys`, `what_if_scenarios`, `admin_activity_logs`).
 - [ ] Document stepwise normalization proof from **1NF → 2NF → 3NF → BCNF** (identifying functional dependencies and anomalies eliminated) in `docs/database_design.md`.
-- [ ] Write `sql/01_schema.sql` with primary keys, foreign keys (`ON DELETE` / `ON UPDATE` policies), `NOT NULL`, `UNIQUE`, `DEFAULT`, and domain `CHECK` constraints (`role IN ('commuter', 'admin')`, `data_source_type IN ('OFFICIAL', 'FIELD_COLLECTED', 'DERIVED', 'SIMULATED')`).
+- [ ] Write `sql/01_schema.sql` with primary keys, foreign keys (`ON DELETE` / `ON UPDATE` policies), `NOT NULL`, `UNIQUE`, `DEFAULT`, and domain `CHECK` constraints (`role IN ('commuter', 'admin')`; `data_source_type IN ('OFFICIAL', 'FIELD_COLLECTED', 'DERIVED', 'SIMULATED')` scoped strictly to transportation, journey, survey, and scenario evidence tables, excluding unrelated auth/audit tables).
 - [ ] Verify zero excluded columns exist in the schema (no account categories, no language preference, no stop ratings/reviews, no last-verification timestamps, no civic issue tables).
 - [ ] Write `sql/02_indexes.sql` creating B-tree / composite indexes for frequent lookups (stop code, route number, origin–destination stop pairs, journey timestamp, user email).
 - [ ] Write `sql/03_views.sql` defining analytical SQL views (`v_city_mobility_overview`, `v_route_performance_summary`, `v_peak_vs_nonpeak_trends`, `v_stop_connections_detail`, `v_monthly_commuting_stats`).
@@ -344,7 +364,7 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Verify end-to-end DB initialization + seeding + analytical query run passes cleanly from a fresh database.
 - [ ] Document ER diagram image/Mermaid source and SQL verification evidence in `docs/database_design.md`.
 - [ ] Verify stored procedures and SQL functions return expected outputs across edge cases (zero transfers, missing optional fields).
-- [ ] Verify query optimization benchmarks meet target local latency (< 50 ms for stop/route queries on seeded dataset).
+- [ ] Verify query optimization benchmarks against the suggested initial local target (`< 50 ms` for stop/route queries on a defined local hardware environment and seeded representative-corridor dataset, with exact conditions documented in `docs/testing_plan.md`).
 - [ ] Peer-review all SQL scripts for dialect consistency (`DEC-01`).
 
 ---
@@ -363,7 +383,7 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Implement functional programming helpers in `raastawise_core/utils/functional_filters.py` using `lambda`, `map()`, `filter()`, and `functools.reduce()` for route filtering, fare transformations, and total journey aggregation.
 - [ ] Implement date and time processing utilities (`raastawise_core/utils/time_utils.py`) using `datetime`, `time`, and `timedelta` for peak-hour classification, headway wait estimation, and monthly grouping.
 - [ ] Implement file handling & CSV import/export service (`raastawise_core/utils/csv_io.py`) with `try/except/else/finally`, UTF-8 handling, and schema validation.
-- [ ] Implement password hashing (`hashlib.pbkdf2_hmac` / `hmac` stdlib) and input validation utilities for user registration/login.
+- [ ] Implement password hashing (`hashlib.pbkdf2_hmac` / `hmac` stdlib), cryptographic session token generation (`secrets.token_urlsafe`), SHA-256 `token_hash` digest utilities, session expiry/rotation logic, and CSRF token verification helpers.
 - [ ] Write comprehensive `pytest` unit tests for `Commuter`, `TransportStop`, `TransportRoute` subclasses, `Journey`, `JourneyAnalytics`, custom exceptions, and functional helpers.
 - [ ] Verify encapsulation invariants (invalid negative duration/fare/coordinates raise custom domain exceptions).
 - [ ] Verify polymorphism and method overriding across `AMTSRoute`, `BRTSRoute`, and `MetroRoute`.
@@ -402,15 +422,15 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 **Goal:** Build the multimodal Ahmedabad transit graph, route planner, scoring engine, waiting-time/fare/duration calculators, and recommendation system.
 
 - [ ] Build the multimodal transit graph representation (`raastawise_core/routing/transit_graph.py`) with nodes as `TransportStop`s and typed edges (`AMTS`, `BRTS`, `METRO`, `WALK_TRANSFER`).
-- [ ] Implement walking-connection edge builder enforcing configurable max transfer walk threshold (e.g., <= 800 m) using Haversine/network distance.
+- [ ] Implement walking-connection edge builder enforcing a configurable transfer walk threshold (provisional initial default `<= 800 m`) using Haversine/network distance.
 - [ ] Implement single-mode and multimodal pathfinding (BFS / Dijkstra / Yen's $K$-shortest path variant) finding multiple candidate routes between source and destination.
 - [ ] Implement mode-specific fare calculator (`AMTS` stage/slab, `BRTS` distance/zone slab, `Ahmedabad Metro` station/distance slab, multimodal combined sum) using verified `OFFICIAL` rules.
 - [ ] Implement estimated journey duration calculator combining in-vehicle travel time, stop dwell time, transfer walking time, and expected waiting time.
-- [ ] Implement average waiting-time estimator incorporating route headway and peak-hour congestion adjustment.
-- [ ] Implement route reliability scoring algorithm combining transfer count penalty, peak congestion sensitivity, mode reliability baseline (Metro > dedicated BRTS > mixed-traffic AMTS), and historical/survey variance.
+- [ ] Implement average waiting-time estimator incorporating route headway and configurable peak-hour congestion adjustment.
+- [ ] Implement **estimated route reliability scoring** using configurable mode/route parameters grounded in verified operational or field-collected evidence when available (clearly labelled as provisional heuristic assumptions otherwise), explicitly distinguished from measured on-time performance, and paired with a confidence / evidence-quality indicator.
 - [ ] Implement custom commuter journey preference profiles (e.g., *Balanced*, *Fastest*, *Cheapest*, *Minimum Walking*, *Minimum Transfers*) plus custom user slider weights.
 - [ ] Implement multi-route comparison & recommendation engine returning ranked alternatives with human-readable trade-off explanations (using Phase 5 `PriorityQueue`).
-- [ ] Implement peak-hour analysis service comparing morning/evening peak vs off-peak journey metrics for any corridor.
+- [ ] Implement peak-hour analysis service comparing configurable morning/evening peak windows vs off-peak journey metrics for any corridor (calibrated against Phase 2 schedules/survey data).
 - [ ] Implement transport efficiency & route performance analyzer (speed-per-rupee, transfer efficiency, corridor reliability ranking).
 - [ ] Implement commuter preference analysis aggregating user preference selections vs chosen routes.
 - [ ] Integrate journey history persistence and favourite routes save/remove/replay per authenticated commuter.
@@ -448,25 +468,26 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Build `raastawise_core/analytics/dashboard_service.py` querying shared DB views and NumPy engine while keeping `OFFICIAL`/`FIELD_COLLECTED`/`DERIVED` vs `SIMULATED` filters explicit.
 - [ ] Implement City Mobility Overview KPIs (total analysed journeys, average journey duration, average walking distance, average waiting time, popular modes).
 - [ ] Implement Route Performance Comparison analytics (speed, reliability, transfer burden, cost efficiency).
-- [ ] Implement Transportation Expense Analysis & Monthly Travel Expenditure Trends.
+- [ ] Implement Transportation Expense Analysis & Monthly Travel Expenditure Trends (using actual dated journey observations when sufficient dated data exists; otherwise rendering an insufficient-data state).
 - [ ] Implement Peak-Hour Commuting Trends & Peak vs Non-Peak Comparison metrics.
-- [ ] Implement Commuter Travel-Pattern Analysis & Voluntary Demographic Analysis (using anonymized `FIELD_COLLECTED` survey fields only — zero commuter account categories).
-- [ ] Implement Route Reliability Statistics & Monthly Commuting Statistics.
-- [ ] Implement Matplotlib chart in `raastawise_core/analytics/charts.py` (with explicit titles, units, legends, and `data_source_type` watermark): Daily commuter activity chart.
+- [ ] Implement Commuter Travel-Pattern Analysis & Voluntary Demographic Analysis (using anonymized `FIELD_COLLECTED` survey fields only, explicitly labelled as survey-derived — zero commuter account categories).
+- [ ] Implement Route Reliability Statistics (showing estimated score + confidence/evidence indicator) & Monthly Commuting Statistics (strictly gated on sufficient dated journey observations).
+- [ ] Implement Matplotlib chart in `raastawise_core/analytics/charts.py` (with explicit titles, units, legends, and `data_source_type` watermark): Daily commuter activity chart (backed by actual dated journeys, or `SIMULATED` banner if simulated, or insufficient-data notice).
 - [ ] Implement Matplotlib chart: Transport-mode distribution chart.
 - [ ] Implement Matplotlib chart: Route comparison chart (duration / fare / score).
 - [ ] Implement Matplotlib chart: Journey duration graph (histogram / box plot).
 - [ ] Implement Matplotlib chart: Waiting-time distribution chart.
 - [ ] Implement Matplotlib chart: Transportation expense graph.
 - [ ] Implement Matplotlib chart: Peak vs non-peak comparison chart.
-- [ ] Implement Matplotlib chart: Voluntary commuter demographic analysis chart.
-- [ ] Implement Matplotlib chart: Route reliability graph.
-- [ ] Implement Matplotlib chart: Monthly travel expenditure trends chart.
-- [ ] Build the **Streamlit Analytics App** (`streamlit_app/app.py`) with sidebar filters (mode, time slot, date range, data source classification toggle: Real/Survey vs Simulated).
+- [ ] Implement Matplotlib chart: Voluntary commuter demographic analysis chart (explicitly labelled as survey-derived).
+- [ ] Implement Matplotlib chart: Route reliability graph (distinguishing estimated reliability from measured punctuality).
+- [ ] Implement Matplotlib chart: Monthly travel expenditure trends chart (backed by actual dated journeys when sufficient, never misrepresenting a one-time survey or `SIMULATED` data as historical Ahmedabad trends).
+- [ ] Build the **Streamlit Analytics App** (`streamlit_app/app.py`) querying non-PII aggregated DB views via read-only DB access wherever possible, with sidebar filters (mode, time slot, date range, data source classification toggle: Real/Survey vs Simulated).
 - [ ] Integrate Matplotlib charts and tabular data-source provenance badges inside Streamlit pages.
 - [ ] Implement chart PNG/SVG export capability for reports and optional consumption by the web frontend.
+- [ ] Implement and verify explicit insufficient-data states in both analytics services and Streamlit views whenever dated daily/monthly observations are below minimum sufficiency thresholds.
 - [ ] Verify Streamlit handles empty filter results gracefully with clear user alerts (no tracebacks).
-- [ ] Verify simulated data toggle clearly banners charts when `SIMULATED` records are included.
+- [ ] Verify simulated data toggle clearly banners charts when `SIMULATED` records are included and never presents `SIMULATED` series as real historical Ahmedabad trends.
 - [ ] Verify every chart and KPI in Sections 3G and 3H renders accurately with seeded database data.
 
 ---
@@ -483,7 +504,7 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Build interactive parameter controls (sliders, mode/route selectors, preference weight adjustments) in Streamlit (`streamlit_app/pages/what_if_simulator.py`).
 - [ ] Render **dynamic before-and-after comparison graphs** (grouped bars, radar/multi-metric comparison, duration breakdown stacked bars) updating live on parameter change.
 - [ ] Expose What-If simulation calculation via the Python HTTP JSON API (`POST /api/simulations/what-if`) so the HTML/JS frontend can also run interactive simulations.
-- [ ] Enforce explicit `SIMULATED` classification banner on all What-If outputs and saved scenario records.
+- [ ] Enforce explicit `SIMULATED` classification banner on all What-If outputs and saved scenario records, clearly separating simulated projections from empirical baseline trends and showing an insufficient-data notice if baseline real observations are sparse.
 - [ ] Write unit tests verifying monotonic score/duration changes under parameter reductions and zero division / boundary clamping (0%–100%).
 
 ---
@@ -498,18 +519,18 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Implement **Journey Planner & Comparison UI** (source/destination autocomplete, mode filters, preference selector, side-by-side multi-route comparison cards showing duration, walk distance, wait time, transfers, fare, reliability, overall score, and "Save to Favourites" / "Log Journey").
 - [ ] Implement **Transport Stop Intelligence Directory** (search & filter by mode/area, sorting, pagination, stop detail modal showing facilities, nearby landmarks, and connected stops with walking distances — zero ratings/reviews/timestamps).
 - [ ] Implement **Interactive Map Component** (`DEC-03`: Leaflet.js + OSM tiles or Canvas/SVG fallback) displaying Ahmedabad stops, route polylines, and transfer walk links.
-- [ ] Implement **Interactive Web Charts** on `dashboard.html` and `simulator.html` (Chart.js if `DEC-03` approved, or interactive Canvas/SVG + backend Matplotlib endpoints) with explicit `OFFICIAL`/`FIELD_COLLECTED`/`DERIVED`/`SIMULATED` badges.
+- [ ] Implement **Interactive Web Charts** on `dashboard.html` and `simulator.html` (Chart.js if `DEC-03` approved, or interactive Canvas/SVG + backend Matplotlib endpoints) with explicit `OFFICIAL`/`FIELD_COLLECTED`/`DERIVED`/`SIMULATED` badges, survey-derived labels, and insufficient-data empty states for sparse daily/monthly series.
 - [ ] Implement **What-If Simulator UI** in `simulator.html` with interactive sliders, dynamic chart updates, and before-and-after comparison cards.
 - [ ] Implement reusable JS utilities for **search, multi-column sorting, and client/server pagination** on stops, routes, and history tables.
 - [ ] Implement Bootstrap **modals and confirmation dialogs** (e.g., confirm delete favourite, confirm admin deletion, logout confirmation).
 - [ ] Implement centralized **notifications/toasts/alerts** and **loading spinners/skeletons** during async Fetch calls.
-- [ ] Implement **`localStorage`** (theme/UI state, recent non-sensitive search preferences, draft planner inputs) and **`sessionStorage`** (active session token, temporary comparison set) cleanly.
-- [ ] Implement `apiClient.js` using **`async/await` and Fetch API** with structured error handling, timeouts, and auth headers.
+- [ ] Implement **`localStorage`** (theme, UI preferences, and non-sensitive settings ONLY) and **`sessionStorage`** (temporary comparison set, draft planner inputs, and non-sensitive temporary state ONLY — never store authentication tokens or secrets in browser storage).
+- [ ] Implement `apiClient.js` using **`async/await` and Fetch API** with `credentials: 'same-origin'` for `HttpOnly` session cookies, `X-CSRF-Token` header on state-changing requests, structured error handling, and timeouts (never expose auth tokens to JavaScript).
 - [ ] Implement responsive testing across desktop (1440px), tablet (768px), and mobile (375px) viewports with zero horizontal overflow.
 - [ ] Verify zero excluded UI controls exist anywhere in HTML/JS templates.
 - [ ] Run HTML/CSS/JS static checks and verify all client-side validations work before backend submission.
 - [ ] Verify graceful UI error states when backend is unreachable or returns `4xx`/`5xx`.
-- [ ] Add link/navigation card to open the companion Streamlit Analytics & Simulation Lab with clear explanation of separate port/session scope.
+- [ ] Add link/navigation card to open the companion Streamlit Analytics & Simulation Lab in read-only non-PII aggregated mode, with clear explanation of separate port/session scope and zero credentials/tokens in URL query parameters.
 - [ ] Conduct end-to-end manual UI walkthrough across all commuter pages.
 
 ---
@@ -517,16 +538,16 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 ### Phase 11 — Application Integration & Session Architecture
 **Goal:** Wire the HTML5/JS frontend, Python HTTP Controller, shared `raastawise_core` package, SQL database, and Streamlit workbench into one cohesive, honest architecture.
 
-- [ ] Implement Python HTTP Controller (`api/server.py`) using `ThreadingHTTPServer` (or faculty-approved Flask/FastAPI per `DEC-02`) serving static `frontend/` assets and `/api/*` JSON routes.
-- [ ] Implement `/api/auth/*` endpoints (register, login, logout, current profile, update profile) backed by `users` and `user_sessions` DB tables.
+- [ ] Implement Python HTTP Controller (`api/server.py`) using `ThreadingHTTPServer` (explicitly documented as intended for local academic development and demonstration only, not direct public production exposure; or faculty-approved Flask/FastAPI per `DEC-02`) serving static `frontend/` assets and `/api/*` JSON routes.
+- [ ] Implement server-managed `/api/auth/*` endpoints (register, login, logout, current profile, update profile) delivering session IDs via `HttpOnly` cookies (`Secure` over HTTPS, `SameSite=Lax` or stricter), storing only SHA-256 `token_hash` in `user_sessions`, enforcing session expiry, logout invalidation, session rotation on login/privilege change, and CSRF verification on state-changing requests.
 - [ ] Implement `/api/stops/*` endpoints (list with search/filter/sort/pagination, stop detail with facilities/landmarks/connections).
 - [ ] Implement `/api/journeys/*` endpoints (plan/compare routes, log journey transactionally, journey history, favourite routes CRUD).
 - [ ] Implement `/api/analytics/*` and `/api/simulations/what-if` endpoints returning NumPy-computed JSON metrics and optional Matplotlib chart images.
-- [ ] Implement `/api/admin/*` endpoints guarded by server-side `role == 'admin'` authorization check (never rely on client-side checks alone).
+- [ ] Implement `/api/admin/*` endpoints guarded by server-side `role == 'admin'` authorization check and CSRF validation (never rely on client-side checks alone).
 - [ ] Implement unified JSON error envelope (`{ "error": { "code", "message", "details" } }`) and proper HTTP status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`).
-- [ ] Configure CORS / same-origin serving cleanly (serving `frontend/` from the Python HTTP server eliminates cross-origin friction on the primary app).
-- [ ] Verify Streamlit (`streamlit_app/`) reads from the exact same database instance and shares `raastawise_core/` without duplicating business logic.
-- [ ] Document and test the explicit session boundary between the HTML/JS app and Streamlit (optional single-use DB handoff token or non-PII analytics mode — zero false session-sharing claims).
+- [ ] Configure same-origin serving cleanly (serving `frontend/` from the Python HTTP server eliminates cross-origin cookie/CSRF friction on the primary app).
+- [ ] Verify Streamlit (`streamlit_app/`) reads non-PII aggregated data via read-only DB credentials from the exact same database instance and shares `raastawise_core/` without duplicating business logic.
+- [ ] Document and verify the strict session boundary between the HTML/JS app and Streamlit (no URL query tokens or credentials passed in URLs, no false session-sharing claims).
 - [ ] Implement unified launch script (`scripts/run_dev.ps1` / `run_dev.sh`) starting the HTTP Controller + Streamlit cleanly and printing exact local URLs.
 - [ ] Run end-to-end API integration tests (register → login → search stop → compare multimodal routes → save favourite → log journey → view in analytics).
 - [ ] Verify data written from the HTML/JS app immediately reflects in Streamlit analytics queries against the shared DB.
@@ -542,11 +563,11 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Implement **Transport Route Management** (create/edit routes, assign ordered stop sequences, update headways/fares).
 - [ ] Implement **Transportation Mode Management** (manage AMTS, BRTS, Metro parameters: default speeds, reliability baselines, base fare rules).
 - [ ] Implement **Journey Data Management** (inspect logged & survey journeys, filter by `data_source_type`, purge invalid/test `SIMULATED` batches).
-- [ ] Implement **Admin Analytics & Statistics** summary cards (system counts, data breakdown by `OFFICIAL`/`FIELD_COLLECTED`/`DERIVED`/`SIMULATED`, most searched O-D pairs).
+- [ ] Implement **Admin Analytics & Statistics** summary cards (system counts and `OFFICIAL`/`FIELD_COLLECTED`/`DERIVED`/`SIMULATED` breakdown across relevant mobility/journey/survey tables, plus most searched O-D pairs).
 - [ ] Implement **Data Import / Export** in UI & API (CSV upload with server-side validation + transactional `SAVEPOINT` batch insert; CSV export of stops, routes, and anonymized journeys).
 - [ ] Implement **Activity History & Administrative Records** viewer backed by DB trigger-populated `admin_activity_logs` (filterable by admin, entity type, action, date range).
 - [ ] Verify DB triggers automatically log every admin create/update/delete operation without bypassing via raw SQL.
-- [ ] Write authorization tests confirming `commuter` role tokens receive `403 Forbidden` on all `/api/admin/*` endpoints.
+- [ ] Write authorization & CSRF tests confirming `commuter` role cookie sessions receive `403 Forbidden` on all `/api/admin/*` endpoints and missing/invalid CSRF tokens are rejected.
 - [ ] Verify admin CSV import rolls back cleanly on malformed rows without partial DB corruption.
 
 ---
@@ -557,10 +578,10 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Achieve full `pytest` unit test coverage across OOP models, custom exceptions, functional utilities, all 10 custom Data Structures, sorting algorithms, journey engine, and NumPy analytics.
 - [ ] Execute integration test suite against a dedicated test database (transactions, triggers, stored procedures, views, API endpoints).
 - [ ] Perform boundary & edge-case testing (zero transfers, disconnected stops, identical origin & destination, extreme What-If 0%/100% sliders, empty search queries, malformed CSV uploads).
-- [ ] Perform **Security Audit**: verify parameterized SQL everywhere (SQL injection tests), password hashing (`pbkdf2_hmac` with per-user salt), server-side RBAC (`401`/`403`), XSS escaping on all rendered stop/route/user strings in JS, and no secrets committed in Git.
+- [ ] Perform **Security Audit**: verify parameterized SQL everywhere (SQL injection tests), password hashing (`pbkdf2_hmac` with per-user salt), `HttpOnly`/`SameSite`/`Secure` cookie flags, hashed `token_hash` storage in `user_sessions`, session expiry/logout invalidation/rotation, CSRF enforcement on state-changing endpoints, zero auth tokens in `localStorage`/`sessionStorage` or URL query parameters, server-side RBAC (`401`/`403`), XSS escaping on rendered strings, and no secrets committed in Git.
 - [ ] Perform **Scope Compliance Audit**: grep/inspect codebase, DB schema, CSVs, and HTML pages to verify ZERO excluded features exist.
-- [ ] Perform **Data Provenance Audit**: verify every chart, table, and KPI distinguishes `OFFICIAL`, `FIELD_COLLECTED`, `DERIVED`, and `SIMULATED` data.
-- [ ] Profile & optimize SQL queries (`EXPLAIN ANALYZE`) and Python routing/NumPy hotspots; verify interactive route comparison responds in < 300 ms on seeded Ahmedabad network.
+- [ ] Perform **Data Provenance & Sufficiency Audit**: verify `data_source_type` applies to relevant mobility/journey/survey/scenario tables (not unrelated auth/audit tables), survey-derived summaries are clearly labelled, `SIMULATED` data never poses as historical Ahmedabad trends, and insufficient-data states trigger properly on sparse dated series.
+- [ ] Profile & optimize SQL queries (`EXPLAIN ANALYZE`) and Python routing/NumPy hotspots; evaluate against the suggested initial local benchmark (`< 300 ms` interactive route comparison on a defined local hardware environment, seeded representative-corridor graph size, and $K$-path configuration documented in `docs/testing_plan.md`).
 - [ ] Run Python static analysis / linter (`ruff` / `flake8`) with 0 warnings/errors.
 - [ ] Verify end-to-end UI responsiveness and browser console cleanliness (0 uncaught JS errors, 0 failed network calls in happy paths) across Chrome/Edge.
 - [ ] Perform clean-install dry run on a fresh database & fresh `.venv` using only documented setup commands.
