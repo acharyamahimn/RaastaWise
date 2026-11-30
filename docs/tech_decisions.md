@@ -76,7 +76,7 @@
   1. **Leaflet.js** (with OpenStreetMap tiles) for maps + **Chart.js** for browser charts (loaded via pinned local vendor files or approved CDN).
   2. **Pure Vanilla JS + HTML5 Canvas / SVG** coordinate map/charts + **Matplotlib PNG/SVG endpoints** from Python.
 - **Recommended Option:** **Option 1 (Leaflet.js + Chart.js)** if explicitly permitted by Frontend faculty; otherwise **Option 2 (Vanilla JS HTML5 Canvas/SVG + Matplotlib endpoints)** as a zero-library fallback.
-- **Rationale:** Leaflet.js provides genuine pan/zoom OpenStreetMap geography for Ahmedabad stops and transfer links, while Chart.js provides responsive tooltips and dynamic slider updates; however, syllabus rules prohibit assuming third-party JS libraries are permitted without checking.
+- **Rationale:** Leaflet.js provides genuine pan/zoom OpenStreetMap basemap geography for Ahmedabad stops and transfer links, while Chart.js provides responsive tooltips and dynamic slider updates; however, syllabus rules prohibit assuming third-party JS libraries are permitted without checking. Note: OpenStreetMap basemap tiles act strictly as a **visual background layer** (with ODbL attribution) and are never treated as verified transit-network data.
 - **Advantages:**
   - *Option 1:* Rich interactive UX, standard OpenStreetMap attribution, minimal custom drawing code.
   - *Option 2:* 100% vanilla ES6/HTML5 compliance with zero external JS dependencies.
@@ -138,9 +138,9 @@
 - **Context:** Initial web searches identified portals (`amtsamc.com`, `amdavadone.in`, `janmarg.in`, `ajl.ahmedabadcity.gov.in`, Mobility Database `mdb-3131`, `gujaratmetrorail.com`, `data.gov.in`, OpenStreetMap Overpass API / PTNA). However, actual bulk downloadability, schema completeness, currency, and Terms of Service have **not** been verified.
 - **Available Options / Mitigation Paths:**
   1. Verify official downloads / GTFS licenses lawfully in Phase 2A.
-  2. Where bulk official downloads are absent, apply lawful alternatives: structured manual transcription of a **scoped representative Ahmedabad corridor network**, OpenStreetMap Overpass queries (with ODbL attribution), and direct field observations.
-- **Recommended Option:** Execute Phase 2A verification audit first and fall back to the scoped representative network + OSM + field collection without violating Terms of Service or scraping gates.
-- **Rationale:** Prevents scope creep, legal/ToS violations, and unverified data claims.
+  2. Where bulk official downloads are absent, apply lawful alternatives: structured manual transcription of a **scoped representative Ahmedabad corridor network**, OpenStreetMap Overpass queries staged strictly as **unverified external reference material** (tracking `source_origin`, `source_url`, `source_license`, `source_accessed_at`, `source_record_id`, `attribution`, `verification_status`), and direct field observations.
+- **Recommended Option:** Execute Phase 2A verification audit first and fall back to the scoped representative network + staged OSM reference + independent official/field verification without violating Terms of Service or scraping gates.
+- **Rationale:** Prevents scope creep, legal/ToS violations, and mislabelling community OSM records as `OFFICIAL` or `FIELD_COLLECTED`. Unverified OSM records never enter authoritative route/fare tables and are promoted into canonical datasets only after independent official or direct field verification (classified by the evidence actually used, preserving ODbL attribution).
 - **Advantages:** Realistic semester scope; clear `OFFICIAL` vs `FIELD_COLLECTED` vs `DERIVED` provenance.
 - **Disadvantages:** Representative corridor subset will not cover every peripheral AMTS route unless a verified GTFS feed is confirmed.
 - **Dependencies:** Phase 2A, Phase 3 seeding, Phase 6 transit graph.

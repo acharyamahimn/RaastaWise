@@ -39,8 +39,23 @@
 - **Target:** CSV schema completeness, UTF-8 encoding, Ahmedabad provisional coordinate bounding box, non-negative fares/distances/durations, consent gating (`consent_given == True`), deduplication, and `data_source_type` validity.
 - **Planned Tool:** `python scripts/validate_datasets.py` + `pytest tests/data/`.
 
-### 2.7 Numerical Accuracy Testing
-- **Target:** Hand-verified reference fixtures for 1D/2D/3D NumPy array slicing, reshaping, concatenation, splitting, `np.where()`, mean/median/std/percentiles, min-max normalization (including zero-range `max == min`), weighted scoring, and What-If monotonicity.
+### 2.7 Numerical Accuracy & Scoring Edge-Case Testing
+- **Target:** Hand-verified reference fixtures for 1D/2D/3D NumPy array slicing, reshaping, concatenation, splitting, `np.where()`, mean/median/std/percentiles, min-max normalization, weighted scoring, and What-If monotonicity.
+- **Mandatory Journey Scoring Edge-Case Fixtures:**
+  1. **Two candidates with different values across dimensions:** Verify exact normalized scores and weighted composite ranking.
+  2. **Two candidates with identical values for one dimension:** Verify the zero-range dimension receives neutral normalized value `0.5` (neither `1.0` nor `0.0`).
+  3. **Two candidates identical across all dimensions:** Verify every dimension receives `0.5`, yielding equal comparative scores (`50.0`) without arbitrary inflation to `100`.
+  4. **Exactly one candidate (`|C| == 1`):** Verify individual route metrics are returned and comparative weighted score is `N/A` / `"Not enough alternatives to compare"` (never `100`).
+  5. **Missing optional reliability:** Verify neutral fallback (`0.5`) and separate `Low` confidence indicator without altering weights.
+  6. **Custom weights summing to zero:** Verify explicit rejection (`ValidationError` / HTTP `400`).
+
+### 2.7B What-If Input Validation Testing
+- **Frontend:** Verify sliders enforce `min=0` and `max=100` for walking-distance reduction % and waiting-time reduction % (and documented bounds for any percentage/fare parameter).
+- **Backend API (`POST /api/simulations/what-if`):**
+  - Test exactly `0%` -> executes successfully (`200`).
+  - Test exactly `100%` -> executes successfully (`200`).
+  - Test negative values (e.g., `-1%`, `-50%`) -> rejected with HTTP `400` and structured validation error (never silently clamped).
+  - Test values above `100%` (e.g., `101%`, `150%`) -> rejected with HTTP `400` and structured validation error (never silently clamped).
 
 ### 2.8 Custom Data Structure Invariant Testing
 - **Target:** All 10 custom Python classes (`Stack`, `Queue`, `CircularQueue`, `PriorityQueue`, `SinglyLinkedList`, `DoublyLinkedList`, `BinarySearchTree`, `AVLTree`, `Heap`, `HashTable`) and 4 sorting algorithms (`merge_sort`, `quick_sort`, `heap_sort`, `insertion_sort`).
@@ -88,7 +103,7 @@
 | **Phase 6** | Multimodal routing & journey intelligence | Graph construction, single/multimodal paths, fare/duration/wait/reliability+confidence scoring, preference re-ranking, favourites/history. | Reference Ahmedabad routes rank sensibly; zero `SIMULATED` data in official graph; reliability distinguishes estimate + confidence from OTP. | `pytest` routing test output + reference journey fixture assertions. | `pytest tests/routing/ -v` |
 | **Phase 7** | NumPy 1D/2D/3D numerical engine | 1D/2D/3D arrays, slicing, reshaping, concat/split, `np.where()`, stats, percentiles, weighted scoring, scenario kernels. | Outputs match hand-verified small matrix fixtures within floating-point tolerance (`1e-6`). | `pytest` numerical test output. | `pytest tests/analytics/test_numpy_engine.py -v` |
 | **Phase 8** | Analytics services, Matplotlib & Streamlit | All KPIs, 10 Matplotlib charts, provenance badges, survey-derived labels, insufficient-data empty states, read-only Streamlit views. | All 10 charts render cleanly without tracebacks; sparse dated series show insufficient-data state; `SIMULATED` banner shown when active. | Chart export files + Streamlit smoke & dashboard service tests. | `pytest tests/analytics/ -v`, `streamlit run streamlit_app/app.py` |
-| **Phase 9** | What-If Scenario Simulator | Walk/wait reduction sliders, fare deltas, score recalculation, before/after tables & graphs, API endpoint, `SIMULATED` banner. | Monotonic duration/score behavior verified; bounds clamped `[0, 100]`; zero mixing with empirical history. | `pytest` simulator tests + UI/API verification logs. | `pytest tests/analytics/test_what_if.py -v` |
+| **Phase 9** | What-If Scenario Simulator | Walk/wait reduction sliders (`0–100%`), fare deltas, score recalculation, before/after tables & graphs, API boundary validation, `SIMULATED` banner. | Exact `0%` and `100%` succeed; negative and `>100%` API inputs rejected with HTTP `400` (no silent clamping); monotonic duration/score behavior verified; zero mixing with empirical history. | `pytest` simulator tests + UI/API boundary logs. | `pytest tests/analytics/test_what_if.py -v` |
 | **Phase 10** | Responsive HTML5/Bootstrap 5/ES6 frontend | Forms, validation, Fetch `credentials: 'same-origin'`, `X-CSRF-Token`, non-sensitive `localStorage`/`sessionStorage`, maps/charts, modals, 3 viewports. | 0 console errors; 0 horizontal overflow (`375/768/1440 px`); 0 excluded UI controls; 0 auth tokens in browser storage. | Browser DevTools checklist + static grep checks. | Manual browser matrix + static JS/HTML check |
 | **Phase 11** | Full integration & session boundary | Same-origin `ThreadingHTTPServer`, `HttpOnly` cookies, hashed tokens, rotation, CSRF, Streamlit read-only DB sync, zero URL tokens. | E2E commuter & admin API flows pass; HTML/JS writes reflect in Streamlit read-only queries; `ThreadingHTTPServer` demo limits documented. | Integration test pass output + API trace logs. | `pytest tests/integration/ -v` |
 | **Phase 12** | Administrator Dashboard & audit operations | Role-gated `/api/admin/*`, user/mode/stop/route/journey CRUD, transactional CSV import/export, trigger audit viewer. | `commuter` receives `403`; invalid CSRF rejected; malformed CSV batch rolls back atomically; triggers record all mutations. | Admin RBAC/CSRF/CSV rollback test outputs. | `pytest tests/integration/test_admin.py -v` |

@@ -13,7 +13,7 @@ RaastaWise uses a **modular shared-core, dual-interface architecture** sharing a
 
 ### 1.1 Interface 1 — Commuter and Administrator Web Application
 - **Technologies:** `HTML5`, `CSS3`, `Bootstrap 5`, `Vanilla JavaScript ES6` (`Fetch API`, `async/await`, client-side form validation, `localStorage` and `sessionStorage` strictly for non-sensitive UI/temporary state).
-- **Interactive Maps & Charts (`DEC-03`):** Leaflet.js + OpenStreetMap tiles and Chart.js if approved by Frontend faculty; otherwise HTML5 Canvas/SVG + backend Matplotlib image/SVG endpoints.
+- **Interactive Maps & Charts (`DEC-03`):** Leaflet.js + OpenStreetMap basemap tiles and Chart.js if approved by Frontend faculty; otherwise HTML5 Canvas/SVG + backend Matplotlib image/SVG endpoints. Note: OpenStreetMap basemap tiles function strictly as a **visual map background** (with ODbL attribution) and are never treated as verified transit-network data.
 - **Scope:** Serves all commuter workflows (registration, login, profile, journey planning/comparison, stop directory, favourites, history, web What-If UI) and role-protected administrator workflows.
 
 ### 1.2 Python HTTP Controller (Baseline Local Server)
@@ -117,7 +117,7 @@ flowchart TB
 5. **Analytics Processing Flow:**
    - Streamlit (via read-only non-PII views) or `GET /api/analytics/*` pulls classified records (`OFFICIAL`, `FIELD_COLLECTED`, `DERIVED`, or opt-in `SIMULATED`) -> `analytics/numpy_engine.py` constructs 1D/2D/3D arrays and computes KPIs -> Longitudinal daily/monthly functions verify minimum dated-observation thresholds (returning an insufficient-data status if unmet) -> `charts.py` renders Matplotlib figures with explicit provenance watermarks.
 6. **What-If Simulation Flow:**
-   - User adjusts walking-distance reduction %, waiting-time reduction %, fare adjustments, or preference weights in Streamlit or `simulator.html` -> Simulation kernel invokes NumPy vectorized recalculation on baseline route arrays -> Computes before/after deltas and updated route scores -> Outputs tagged explicitly as `SIMULATED` (never merged into empirical baselines).
+   - User adjusts walking-distance reduction % (`0–100%`), waiting-time reduction % (`0–100%`), optional fare adjustments, or preference weights in Streamlit or `simulator.html` (frontend sliders enforce `min`/`max` bounds to prevent invalid ordinary input) -> `POST /api/simulations/what-if` validates incoming parameters independently on the server, **rejecting any out-of-range value with HTTP `400` and a structured validation error (never silently clamping invalid API inputs)** -> Valid inputs trigger the NumPy vectorized simulation kernel on baseline route arrays -> Computes before/after deltas and updated route scores -> Outputs tagged explicitly as `SIMULATED` (never merged into empirical baselines).
 7. **Administrator Data Management Flow:**
    - Admin performs user/mode/stop/route/journey CRUD or CSV upload in `admin.html` -> Controller verifies `HttpOnly` session cookie, `role == 'admin'`, and `X-CSRF-Token` -> DB transaction executes changes (using `SAVEPOINT` for batch CSV imports) -> DB `AFTER INSERT/UPDATE/DELETE` triggers automatically record before/after snapshots in `admin_activity_logs`.
 8. **Dataset Ingestion & Validation Flow:**
@@ -152,30 +152,40 @@ flowchart TB
 
 ---
 
-## 7. Data Ingestion Architecture
+## 7. Data Ingestion & External Reference Lineage Architecture
 
 ```
-[Official Portals / OSM Overpass / Field Logs / Raw Survey]
-                         |
-                         v  (Lawful capture; zero ToS-violating scraping)
-                 data/raw/ (immutable originals; raw PII stripped)
-                         |
-                         v  (Python cleaning, anonymization, deduplication)
-            Validation Gate (schemas, Ahmedabad bounds, ranges, consent)
-                         |
-          +--------------+--------------+
-          |                             |
-          v                             v
-   data/processed/               data/simulated/
-(OFFICIAL, FIELD_COLLECTED,       (SIMULATED only;
-       DERIVED)                    seeded generator)
-          |                             |
-          +--------------+--------------+
-                         |
-                         v  (Transactional seeding script in Phase 3)
-                Relational Database
+[Official Portals / Field Logs / Survey]      [OpenStreetMap Overpass / Community Data]
+                  |                                              |
+                  |                                              v  (External Reference Staging:
+                  |                                                  verification_status = UNVERIFIED_EXTERNAL_REFERENCE;
+                  |                                                  never enters authoritative route/fare DB directly)
+                  |                                              |
+                  |                             [Independent Official or Field Verification Gate]
+                  |                                              | (Promoted ONLY if verified; unverified excluded)
+                  +----------------------+-----------------------+
+                                         |
+                                         v  (Lawful capture; zero ToS-violating scraping)
+                                 data/raw/ (immutable originals; raw PII stripped)
+                                         |
+                                         v  (Python cleaning, anonymization, deduplication)
+                     Validation Gate (schemas, bounds, consent, source-lineage metadata)
+                                         |
+                          +--------------+--------------+
+                          |                             |
+                          v                             v
+                   data/processed/               data/simulated/
+                (OFFICIAL, FIELD_COLLECTED,       (SIMULATED only;
+                       DERIVED)                    seeded generator)
+                          |                             |
+                          +--------------+--------------+
+                                         |
+                                         v  (Transactional seeding script in Phase 3)
+                                Relational Database
 ```
 
+- **Four Preserved Classifications:** Canonical project records use strictly the four approved classifications (`OFFICIAL`, `FIELD_COLLECTED`, `DERIVED`, `SIMULATED`) without introducing an unapproved fifth classification.
+- **External Reference Lineage & OSM Staging Rules:** Community-contributed geographic data (such as OpenStreetMap Overpass extracts) must **not** automatically be labelled `OFFICIAL` or `FIELD_COLLECTED`. Instead, external reference records carry separate source-lineage metadata (`source_origin`, `source_url`, `source_license`, `source_accessed_at`, `source_record_id`, `attribution`, `verification_status`) and remain in an explicit unverified external-reference staging state (`UNVERIFIED_EXTERNAL_REFERENCE`). Unverified OSM records may guide candidate location/connection discovery, but before promotion into canonical transit tables they must be independently verified via an official source or direct team field observation and classified according to the verification evidence actually used (preserving ODbL attribution). Any unverified record remains excluded from authoritative routing and fare claims. Visual OSM basemap tiles in the UI are purely background layers and are distinct from verified transit datasets.
 - **Provenance & Quality Controls:** Every ingested batch records source URL/origin, capture date, and validation summary in `docs/data_source_register.md` (Phase 2). Survey responses undergo consent verification (`consent_given == True`), PII removal, configurable sanity-bound checks, missing-value flagging (never silently overwriting raw values), and near-duplicate filtering.
 
 ---
@@ -232,12 +242,13 @@ To make heterogeneous units (minutes, meters, INR, counts) comparable across can
 - For **higher-is-better** metric $r$:
   $$n_{r,j} = \frac{r_j - \min_{k \in C}(r_k)}{\max_{k \in C}(r_k) - \min_{k \in C}(r_k)}$$
 - **Edge Case Rules:**
-  - **Zero-range ($\max = \min$, including single candidate $|C| = 1$):** Set normalized score $n_{m,j} = 1.0$ for that dimension so identical values do not cause division by zero or artificial penalty.
-  - **Missing metric value:** If an optional reliability estimate is unavailable, impute using the configurable neutral baseline (`0.5` normalized or mode default) and downgrade the route's **confidence / evidence-quality indicator** (`Low`), never silently fabricating high precision; missing core path metrics (`d`, `f`, `w`) invalidate the candidate from scoring.
+  - **Zero-range across two or more candidates ($|C| \ge 2$ and $\max_{k \in C}(m_k) = \min_{k \in C}(m_k)$):** Assign the **neutral normalized value $n_{m,j} = 0.5$** for that dimension so identical candidates are neither artificially rewarded (`1.0`) nor penalized (`0.0`) on a dimension that does not distinguish between them.
+  - **Single-candidate set ($|C| = 1$):** Display all available individual journey metrics (duration, walking distance, waiting time, transfers, fare, estimated reliability + confidence badge), and display the comparative weighted score as **`N/A` / `"Not enough alternatives to compare"`**. Do **not** assign an artificial score of `100` and do **not** claim the sole route is objectively optimal.
+  - **Missing metric value:** If an optional reliability estimate is unavailable, impute using the neutral normalized value (`0.5`) and downgrade the route's separate **confidence / evidence-quality indicator** (`Low`), never fabricating high precision; missing core path metrics (`d`, `f`, `w`) invalidate the candidate from scoring.
 
 #### Step 3 — Weighted Composite Score
 Given configurable preference weights $W = (w_d, w_w, w_t, w_f, w_x, w_r)$ normalized so $\sum w_m = 1$:
-$$\text{Score}_j = 100 \times \left( w_d n_{d,j} + w_w n_{w,j} + w_t n_{t,j} + w_f n_{f,j} + w_x n_{x,j} + w_r n_{r,j} \right)$$
+$$\text{Score}_j = 100 \times \left( w_d n_{d,j} + w_w n_{w,j} + w_t n_{t,j} + w_f n_{f,j} + w_x n_{x,j} + w_r n_{r,j} \right) \quad \text{for } |C| \ge 2$$
 
 #### Provisional Default Weights & Preference Presets
 All six weights are stored in configuration and can be customized by user sliders:
@@ -250,8 +261,11 @@ All six weights are stored in configuration and can be customized by user slider
 | **Minimum Walking** | `0.15` | `0.45` | `0.10` | `0.10` | `0.12` | `0.08` | `1.00` |
 | **Minimum Transfers** | `0.18` | `0.15` | `0.10` | `0.10` | `0.37` | `0.10` | `1.00` |
 
-- **Custom User Preferences:** When a user adjusts sliders, raw weights are re-normalized ($w'_m = u_m / \sum u_k$, rejecting all-zero weights).
-- **Estimated Reliability & Confidence Display:** Every route card displays the estimated reliability score alongside an explicit **Confidence / Evidence-Quality Badge** (`High`, `Medium`, `Low`, or `Provisional Heuristic`) indicating whether the estimate comes from verified empirical/survey observations or provisional mode defaults—explicitly distinguishing it from measured on-time performance.
+- **Custom User Preferences:** When a user adjusts sliders, raw weights are re-normalized ($w'_m = u_m / \sum u_k$); custom weights summing to zero (`sum <= 0`) must be rejected with a validation error.
+- **Relative Interpretation & Scope Clarifications:**
+  - The weighted score is strictly **relative to the candidate routes returned for a particular origin–destination query**.
+  - Scores from different origin–destination queries or different candidate filter sets must **not** be interpreted as directly comparable absolute quality ratings.
+  - **Estimated Reliability & Confidence Display:** Reliability confidence remains **separate** from the weighted score. Every route card displays the estimated reliability score alongside an explicit **Confidence / Evidence-Quality Badge** (`High`, `Medium`, `Low`, or `Provisional Heuristic`) indicating whether the estimate comes from verified empirical/survey observations or provisional mode defaults—explicitly distinguishing it from measured on-time performance.
 
 ---
 

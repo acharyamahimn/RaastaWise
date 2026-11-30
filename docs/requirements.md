@@ -81,8 +81,8 @@ RaastaWise defines strictly **two** user roles. **No commuter account categories
 - **FR-007:** The system shall allow users to select a source stop and destination stop from the Ahmedabad stop directory (preventing identical source and destination submissions with a clear validation message).
 - **FR-008:** The system shall display route details for AMTS, BRTS, and Ahmedabad Metro services, including ordered stop sequences, mode labels, and headway/fare metadata.
 - **FR-009:** The system shall compute both single-mode and multimodal candidate journeys combining AMTS, BRTS, Ahmedabad Metro, and walking-transfer connections within a configurable transfer walk limit (provisional default `<= 800 m`).
-- **FR-010:** For every candidate journey, the system shall calculate and display: estimated journey duration (minutes), total walking distance (meters), estimated waiting time (minutes), number of transfers, estimated transportation expense (INR), estimated route reliability score with confidence indicator, and overall weighted journey score.
-- **FR-011:** The system shall present multiple candidate routes side-by-side and rank them according to the user's selected preset (*Balanced*, *Fastest*, *Cheapest*, *Minimum Walking*, *Minimum Transfers*) or custom normalized weights.
+- **FR-010:** For every candidate journey, the system shall calculate and display: estimated journey duration (minutes), total walking distance (meters), estimated waiting time (minutes), number of transfers, estimated transportation expense (INR), estimated route reliability score with a separate confidence indicator, and a query-relative comparative weighted journey score when two or more candidate routes exist (`|C| >= 2`, assigning neutral `0.5` normalized value to any zero-range dimension); when only one candidate route exists (`|C| == 1`), the system shall display its metrics and show the comparative score as `N/A` / `"Not enough alternatives to compare"` without assigning an artificial `100`.
+- **FR-011:** The system shall present multiple candidate routes side-by-side and rank them according to the user's selected preset (*Balanced*, *Fastest*, *Cheapest*, *Minimum Walking*, *Minimum Transfers*) or custom normalized weights (rejecting custom weights summing to zero), clearly noting that scores are relative to that origin–destination query and filter set rather than comparable across queries.
 - **FR-012:** The system shall provide clear journey recommendations explaining why the top-ranked option outperformed alternatives (e.g., shortest total time vs lowest fare).
 - **FR-013:** The system shall allow authenticated commuters to save and remove favourite routes and replay them in the planner.
 - **FR-014:** The system shall persist logged journeys to the commuter's journey history and allow retrieval, sorting, and filtering of past journeys.
@@ -126,8 +126,8 @@ RaastaWise defines strictly **two** user roles. **No commuter account categories
 - **FR-032:** Daily and monthly trend charts shall plot **actual dated journey observations** only when sufficient dated observations exist, explicitly label survey-derived summaries as `FIELD_COLLECTED` (survey-derived), visibly banner any `SIMULATED` series, and display an **insufficient-data state** when real dated observations fall below configured thresholds.
 
 ### 3.8 What-If Scenario Simulator
-- **FR-033:** The What-If Simulator (in Streamlit and via `POST /api/simulations/what-if`) shall allow interactive adjustment of walking-distance reduction %, waiting-time reduction %, fare comparison adjustments, and scoring weights.
-- **FR-034:** Upon parameter adjustment, the simulator shall recalculate duration, walking/waiting impacts, transportation expense deltas, and composite route scores via the NumPy engine, and display dynamic before-and-after tables and graphs tagged explicitly as `SIMULATED`.
+- **FR-033:** The What-If Simulator (in Streamlit and via `POST /api/simulations/what-if`) shall allow interactive adjustment of walking-distance reduction (`0–100%`), waiting-time reduction (`0–100%`), explicitly bounded fare comparison adjustments, and scoring weights. Frontend sliders shall enforce `min`/`max` bounds (`0–100%`) for ordinary users, while the backend API shall validate incoming values independently and reject out-of-range inputs with HTTP `400 Bad Request` and a structured validation error (never silently clamping invalid API values).
+- **FR-034:** Upon valid parameter adjustment, the simulator shall recalculate duration, walking/waiting impacts, transportation expense deltas, and composite route scores via the NumPy engine, and display dynamic before-and-after tables and graphs tagged explicitly as `SIMULATED`.
 
 ### 3.9 Administrator Dashboard
 - **FR-035:** The Administrator Dashboard shall provide role-gated CRUD interfaces for managing users, transportation modes, transport stops (with facilities, landmarks, and connections), transport routes, and journey records.
@@ -167,6 +167,19 @@ All datasets, CSV files, and database records representing **transportation infr
 | **`SIMULATED`** | Synthetic journey logs or What-If scenario projections generated deterministically for stress-testing and policy/parameter exploration. | Seeded synthetic commuter trips; What-If reduced-walk/wait scenarios. | Must carry an explicit **`SIMULATED` badge/watermark**; never presented as real Ahmedabad transit statistics or empirical ML training data. |
 
 > **Scope Clarification:** Operational and security tables unrelated to mobility provenance (`users`, `user_sessions`, `favourite_routes`, `admin_activity_logs`) are **not** assigned a `data_source_type` column. No official dataset is claimed to be acquired or verified in Phase 0 (`BLK-01`).
+
+### 5.1 External Reference Lineage & OpenStreetMap Provenance Rules
+Community-contributed open geographic data (such as **OpenStreetMap / Overpass API** extracts) must **not** automatically be classified as `OFFICIAL` or `FIELD_COLLECTED`, and no fifth canonical classification is introduced without a formal project decision. Instead, external reference records track separate source-lineage metadata and an explicit staging/verification status:
+- **Lineage Metadata Fields:** `source_origin`, `source_url`, `source_license`, `source_accessed_at`, `source_record_id`, `attribution`, `verification_status`.
+- **Mandatory Rules for OSM & External Community Data:**
+  1. Unverified OSM stop or route records remain external reference material (`verification_status = 'UNVERIFIED_EXTERNAL_REFERENCE'`).
+  2. Unverified OSM records must **not** automatically enter authoritative route or fare database tables.
+  3. OSM data may be used in staging/research to identify candidate stop locations and walking connections.
+  4. Before promoting an OSM-derived stop or connection into the canonical dataset, the team must independently verify it against an official source or direct team field verification.
+  5. OSM ODbL attribution and license metadata must be preserved throughout the pipeline.
+  6. Once independently verified, the promoted canonical record is classified (`OFFICIAL` or `FIELD_COLLECTED`, or `DERIVED` for computed metrics) according to the verification evidence actually used.
+  7. Any record lacking independent verification remains marked as unverified external reference material and is excluded from authoritative routing and fare claims.
+- **Map Background vs. Transit Dataset:** OpenStreetMap basemap tiles rendered in the frontend map widget are strictly a **visual map background** (with proper ODbL attribution) and must never be treated as verified transit-network data.
 
 ---
 
@@ -217,9 +230,9 @@ All datasets, CSV files, and database records representing **transportation infr
 - **Main Flow:**
   1. Commuter selects distinct origin and destination stops, optional mode filter, departure time window, and preference preset (or custom weights).
   2. Frontend sends `POST`/`GET` request via `Fetch API` showing a loading spinner.
-  3. Journey Engine computes candidate single-mode and multimodal paths (including `WALK_TRANSFER` edges within configurable limit), calculates duration, walking distance, waiting time, transfers, fare, estimated reliability (+ confidence indicator), and normalized weighted score.
-  4. Frontend renders ranked route cards, trade-off explanation, and interactive map segments; temporary comparison state may reside in `sessionStorage`.
-- **Alternative / Failure Flow:** Identical origin/destination blocked client-side and server-side (`400`); disconnected stops return an empty-route explanation (`200` with informative message, not `500`).
+  3. Journey Engine computes candidate single-mode and multimodal paths (including `WALK_TRANSFER` edges within configurable limit), calculates duration, walking distance, waiting time, transfers, fare, estimated reliability (with separate confidence indicator), and query-relative normalized weighted score (`0.5` for zero-range dimensions when `|C| >= 2`, or `N/A` when `|C| == 1`).
+  4. Frontend renders ranked route cards (or single-route metrics with `N/A` comparative score), trade-off explanation, and interactive map segments; temporary comparison state may reside in `sessionStorage`.
+- **Alternative / Failure Flow:** Identical origin/destination blocked client-side and server-side (`400`); custom weights summing to zero rejected (`400`); disconnected stops return an empty-route explanation (`200` with informative message, not `500`).
 - **Expected Result:** Commuter compares transparent multimodal alternatives and optionally logs a journey or saves a favourite route (if authenticated).
 
 ### UC-03: Transport Stop Intelligence Lookup
@@ -245,11 +258,11 @@ All datasets, CSV files, and database records representing **transportation infr
 - **Actors:** Commuter / Analyst, What-If Simulator (Streamlit or `simulator.html`).
 - **Preconditions:** Baseline route/corridor metrics loaded.
 - **Main Flow:**
-  1. User selects target mode or corridor and adjusts sliders (walking-distance reduction %, waiting-time reduction %, optional fare delta, preference weights).
-  2. NumPy simulation kernel recalculates durations, scores, and before-and-after percentage deltas.
+  1. User selects target mode or corridor and adjusts sliders (`0–100%` walking-distance reduction, `0–100%` waiting-time reduction, explicitly bounded fare adjustments, and preference weights); frontend sliders enforce valid `min`/`max` bounds.
+  2. Server/kernel validates all incoming parameters independently, then the NumPy simulation kernel recalculates durations, scores, and before-and-after percentage deltas.
   3. UI updates dynamic comparison charts and delta tables under a prominent `SIMULATED` banner.
-- **Alternative / Failure Flow:** Out-of-range parameters (`< 0%` or `> 100%`) are clamped and rejected with `400` on API calls.
-- **Expected Result:** Clear before-and-after impact analysis clearly distinguished from empirical metrics.
+- **Alternative / Failure Flow:** Values outside permitted bounds (e.g., `< 0%` or `> 100%` sent to `POST /api/simulations/what-if`) are **rejected with HTTP `400 Bad Request`** and a structured validation error—never silently clamped.
+- **Expected Result:** Clear before-and-after impact analysis clearly distinguished from empirical metrics, with strict input validation.
 
 ### UC-06: Administrator Transit Data Management & CSV Import
 - **Actors:** Administrator, Python HTTP Controller, Relational DB Triggers.
@@ -271,5 +284,5 @@ All datasets, CSV files, and database records representing **transportation infr
 | **Data & Provenance** | 100% of mobility/survey/scenario records carry valid `data_source_type`; zero excluded columns; simulated outputs visibly watermarked; sparse dated series trigger insufficient-data states. |
 | **Database** | Schema passes 1NF–BCNF review; FK/CHECK constraints reject invalid rows; triggers log admin mutations; `SAVEPOINT`/`ROLLBACK` prevents partial commits; `EXPLAIN` confirms index usage. |
 | **Python Core & DS** | All 5 OOP classes + subclasses pass unit tests; all 10 custom DS classes + 4 sorting algorithms pass invariant & edge-case tests without wrapping `list`/`dict` shortcuts. |
-| **Routing & NumPy** | Candidate single/multimodal routes calculated with configurable scoring weights (`sum = 1.0`), estimated reliability + confidence indicator, and 1D/2D/3D NumPy tensor tests matching hand-calculated fixtures. |
+| **Routing & NumPy** | Candidate single/multimodal routes calculated with configurable scoring weights (`sum = 1.0`, zero-sum rejected), neutral `0.5` for zero-range dimensions (`|C| >= 2`), `N/A` score for single candidate (`|C| == 1`), separate reliability confidence indicator, HTTP `400` on invalid What-If bounds (no silent clamping), and 1D/2D/3D NumPy tensor tests matching hand-calculated fixtures. |
 | **Frontend & Streamlit** | Zero console errors; responsive at `375/768/1440 px`; client validation + Fetch `credentials: 'same-origin'` work end-to-end; all 10 Matplotlib charts render cleanly in Streamlit. |
