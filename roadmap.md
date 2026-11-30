@@ -510,17 +510,17 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 ### Phase 9 — What-If Scenario Simulator
 **Goal:** Deliver interactive before-and-after mobility simulations powered by the NumPy engine and dynamic graph updates.
 
-- [ ] Design `WhatIfScenario` data model & DB persistence schema (scenario name, target route/mode/corridor, walking reduction %, waiting-time reduction %, fare delta/comparison, baseline vs simulated scores).
+- [ ] Design `WhatIfScenario` data model & DB persistence schema (scenario name, target route/mode/corridor, walking reduction % `0–100%`, waiting-time reduction % `0–100%`, configurable `fare_change_percent` provisional simulator bounds `-100%` to `+100%`, baseline vs simulated scores).
 - [ ] Implement **walking-distance reduction simulation** (adjusting transfer/access walking meters and recalculating walk time + score).
 - [ ] Implement **waiting-time reduction simulation** (modeling improved headway/frequency and recalculating total duration + reliability + score).
-- [ ] Implement **transportation expense comparison** (comparing baseline vs simulated fare structures or mode shifts).
+- [ ] Implement **transportation expense comparison** using `fare_change_percent` (`-100%` to `+100%`, where `-100%` reduces fare to zero, `0%` leaves fare unchanged, and `+100%` doubles baseline fare), ensuring simulated fares never become negative and original baseline fares remain unchanged.
 - [ ] Implement **route score recalculation** using Phase 7 vectorized weighted scoring engine.
 - [ ] Implement **travel-time comparison** and **before-and-after delta tables** (absolute & percentage change).
-- [ ] Build interactive parameter controls (sliders enforcing `min`/`max` bounds such as `0–100%`, mode/route selectors, preference weight adjustments) in Streamlit (`streamlit_app/pages/what_if_simulator.py`).
+- [ ] Build interactive parameter controls (sliders enforcing `min`/`max` bounds: `0–100%` for reductions, `-100` to `+100` for `fare_change_percent`, clearly showing active percentage and resulting simulated fare; mode/route selectors; preference weight adjustments) in Streamlit (`streamlit_app/pages/what_if_simulator.py`).
 - [ ] Render **dynamic before-and-after comparison graphs** (grouped bars, radar/multi-metric comparison, duration breakdown stacked bars) updating live on parameter change.
-- [ ] Expose What-If simulation calculation via the Python HTTP JSON API (`POST /api/simulations/what-if`) validating all parameters independently on the backend and rejecting out-of-range inputs with HTTP `400` structured validation errors (never silently clamping).
+- [ ] Expose What-If simulation calculation via the Python HTTP JSON API (`POST /api/simulations/what-if`) validating all parameters independently on the backend and rejecting out-of-range inputs (`fare_change_percent < -100` or `> +100`; reductions `< 0` or `> 100`) with HTTP `400` structured validation errors (never silently clamping).
 - [ ] Enforce explicit `SIMULATED` classification banner on all What-If outputs and saved scenario records, clearly separating simulated projections from empirical baseline trends and showing an insufficient-data notice if baseline real observations are sparse.
-- [ ] Write unit tests verifying exact `0%` and `100%` boundary execution, negative and `>100%` rejection with HTTP `400` structured validation errors (no silent API clamping), monotonic score/duration changes, and zero-division safety.
+- [ ] Write unit tests verifying exact `0%`/`100%` reduction and `-100%`/`0%`/`+100%` `fare_change_percent` boundary execution, out-of-range rejection with HTTP `400` structured validation errors (no silent API clamping), non-negative simulated fares with unchanged baseline fares, monotonic score/duration changes, and zero-division safety.
 
 ---
 
@@ -535,7 +535,7 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 - [ ] Implement **Transport Stop Intelligence Directory** (search & filter by mode/area, sorting, pagination, stop detail modal showing facilities, nearby landmarks, and connected stops with walking distances — zero ratings/reviews/timestamps).
 - [ ] Implement **Interactive Map Component** (`DEC-03`: Leaflet.js + OSM tiles or Canvas/SVG fallback) displaying Ahmedabad stops, route polylines, and transfer walk links.
 - [ ] Implement **Interactive Web Charts** on `dashboard.html` and `simulator.html` (Chart.js if `DEC-03` approved, or interactive Canvas/SVG + backend Matplotlib endpoints) with explicit `OFFICIAL`/`FIELD_COLLECTED`/`DERIVED`/`SIMULATED` badges, survey-derived labels, and insufficient-data empty states for sparse daily/monthly series.
-- [ ] Implement **What-If Simulator UI** in `simulator.html` with interactive sliders, dynamic chart updates, and before-and-after comparison cards.
+- [ ] Implement **What-If Simulator UI** in `simulator.html` with interactive sliders (`0–100%` walk/wait reductions; `-100` to `+100` for `fare_change_percent` displaying active percentage and resulting simulated fare), dynamic chart updates, and before-and-after comparison cards.
 - [ ] Implement reusable JS utilities for **search, multi-column sorting, and client/server pagination** on stops, routes, and history tables.
 - [ ] Implement Bootstrap **modals and confirmation dialogs** (e.g., confirm delete favourite, confirm admin deletion, logout confirmation).
 - [ ] Implement centralized **notifications/toasts/alerts** and **loading spinners/skeletons** during async Fetch calls.

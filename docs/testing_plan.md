@@ -50,12 +50,14 @@
   6. **Custom weights summing to zero:** Verify explicit rejection (`ValidationError` / HTTP `400`).
 
 ### 2.7B What-If Input Validation Testing
-- **Frontend:** Verify sliders enforce `min=0` and `max=100` for walking-distance reduction % and waiting-time reduction % (and documented bounds for any percentage/fare parameter).
+- **Frontend:** Verify sliders enforce `min=0` / `max=100` for walking-distance reduction % and waiting-time reduction %, and `min=-100` / `max=100` for `fare_change_percent`, while clearly displaying the selected percentage and resulting simulated fare.
 - **Backend API (`POST /api/simulations/what-if`):**
-  - Test exactly `0%` -> executes successfully (`200`).
-  - Test exactly `100%` -> executes successfully (`200`).
-  - Test negative values (e.g., `-1%`, `-50%`) -> rejected with HTTP `400` and structured validation error (never silently clamped).
-  - Test values above `100%` (e.g., `101%`, `150%`) -> rejected with HTTP `400` and structured validation error (never silently clamped).
+  - Test reduction boundaries: `0%` and `100%` execute successfully (`200`); `< 0%` and `> 100%` reject with HTTP `400` and structured validation error (never silently clamped).
+  - Test `fare_change_percent` boundaries (provisional simulator bounds `-100%` to `+100%`):
+    - `-100%` -> succeeds (`200`), resulting simulated fare equals `0` (never negative), original baseline fare remains unchanged.
+    - `0%` -> succeeds (`200`), simulated fare equals baseline fare.
+    - `+100%` -> succeeds (`200`), simulated fare equals `2x` baseline fare, original baseline fare remains unchanged.
+    - `< -100%` (e.g., `-101%`) and `> +100%` (e.g., `+101%`) -> rejected with HTTP `400` and structured validation error (never silently clamped).
 
 ### 2.8 Custom Data Structure Invariant Testing
 - **Target:** All 10 custom Python classes (`Stack`, `Queue`, `CircularQueue`, `PriorityQueue`, `SinglyLinkedList`, `DoublyLinkedList`, `BinarySearchTree`, `AVLTree`, `Heap`, `HashTable`) and 4 sorting algorithms (`merge_sort`, `quick_sort`, `heap_sort`, `insertion_sort`).
@@ -77,8 +79,16 @@
   - Graph search configuration ($K$ candidate paths, max transfer walk threshold, max transfers)
   - Cold vs warm connection/cache state and iteration count (median + 95th percentile latency).
 
-### 2.12 Data Provenance & Sufficiency Testing
+### 2.12 Data Provenance, OSM Verification & Sufficiency Testing
 - **Target:** Confirm `data_source_type` (`OFFICIAL`, `FIELD_COLLECTED`, `DERIVED`, `SIMULATED`) is present on mobility/journey/survey/scenario records and absent from unrelated auth/audit tables; verify `SIMULATED` data carries explicit banners and never mixes into empirical ML/analytics baselines; verify insufficient-data states trigger on sparse daily/monthly series; verify survey summaries are labelled survey-derived.
+- **Mandatory Phase 2 OSM Provenance Tests (Planned Verification — No OSM Records Verified Yet):**
+  1. Unverified OSM records retain `verification_status = 'UNVERIFIED_EXTERNAL_REFERENCE'`.
+  2. Required source-lineage metadata is preserved (`source_origin`, `source_url`, `source_license`, `source_accessed_at`, `source_record_id`, `attribution`, `verification_status`).
+  3. Unverified OSM records are blocked by validation/seeding gates from entering authoritative route or fare datasets.
+  4. Promotion to canonical tables fails unless paired with independent official-source verification or direct team field verification evidence.
+  5. Promoted records receive the appropriate canonical classification (`OFFICIAL`, `FIELD_COLLECTED`, or `DERIVED`) matching the actual verification evidence.
+  6. ODbL attribution and licensing metadata remain intact after promotion.
+  7. Frontend/UI tests confirm visual OSM basemap tiles carry ODbL attribution and are never treated or queried as verified transportation-network records.
 
 ### 2.13 Scope Compliance Testing
 - **Target:** Automated search/audit across SQL schemas, CSV headers, Python models, and HTML/JS templates confirming **zero** excluded features (no commuter account categories, language selectors, stop ratings/reviews, verification timestamps, standalone last-mile modules, accessibility/footpath scoring, or community/civic reporting).
@@ -96,14 +106,14 @@
 | Phase | Objective | What Must Be Tested | Acceptance Criteria | Expected Evidence | Planned Tools / Commands |
 |---|---|---|---|---|---|
 | **Phase 1** | Reproducible dev environment & repo setup | Python `.venv`, DB connection (`SELECT 1`), Streamlit boot, `ThreadingHTTPServer` smoke response, linter/test runner boot. | Clean `.gitignore`, zero secrets tracked, smoke test & DB ping succeed. | Command outputs from env checks & smoke test. | `python -m pytest`, `ruff check .`, `streamlit --version` |
-| **Phase 2** | Lawful data acquisition, survey cleaning & validation | Official source logs, survey consent/anonymization/dedup, Ahmedabad bounds, `data_source_type` tags, zero excluded fields. | 0 schema/range errors across `OFFICIAL`, `FIELD_COLLECTED`, `DERIVED`, `SIMULATED` CSVs; zero raw PII committed. | Validator pass output + `docs/data_source_register.md` + `docs/data_dictionary.md`. | `python scripts/validate_datasets.py`, `pytest tests/data/` |
+| **Phase 2** | Lawful data acquisition, survey cleaning & validation | Official source logs, OSM staging/lineage metadata (`UNVERIFIED_EXTERNAL_REFERENCE`, promotion gate, ODbL attribution, basemap vs dataset separation), survey consent/anonymization/dedup, Ahmedabad bounds, `data_source_type` tags, zero excluded fields. | 0 schema/range errors across `OFFICIAL`, `FIELD_COLLECTED`, `DERIVED`, `SIMULATED` CSVs; unverified OSM blocked from authoritative route/fare datasets; promoted OSM records carry ODbL attribution + verified canonical classification; zero raw PII committed. | Validator pass output + OSM provenance test logs + `docs/data_source_register.md` + `docs/data_dictionary.md`. | `python scripts/validate_datasets.py`, `pytest tests/data/` |
 | **Phase 3** | BCNF relational schema, SQL objects & seeding | DDL execution, 1NF–BCNF review, FK/CHECK constraints, views, procedures, functions, cursor routine, triggers, `SAVEPOINT`/`ROLLBACK`, `EXPLAIN`. | All constraints reject invalid rows; triggers log admin edits; `SAVEPOINT` rolls back partial failures; conditioned `< 50 ms` query benchmark logged. | DB test pass counts, trigger audit rows, `EXPLAIN` output. | `python scripts/init_db.py`, `python scripts/seed_database.py`, `pytest tests/db/` |
 | **Phase 4** | Python OOP domain layer & utilities | `Commuter`, `TransportStop`, `TransportRoute` subclasses, `Journey`, `JourneyAnalytics`, exceptions, functional utils, CSV/datetime, password/session-hash/CSRF helpers. | All OOP invariants, overriding, and exception cases pass; 0 lint issues. | `pytest` unit test summary + `ruff` output. | `pytest tests/unit/ -v`, `ruff check raastawise_core/` |
 | **Phase 5** | 10 custom Python DS & sorting algorithms | All 10 DS ops, edge cases, AVL rotations, hash collisions/resizing, BST traversals, 4 sorts, and benchmarks. | 100% invariant & edge-case pass rate; zero `dict`/`list` shortcut implementations. | `pytest` DS suite output + benchmark table. | `pytest tests/ds/ -v` |
 | **Phase 6** | Multimodal routing & journey intelligence | Graph construction, single/multimodal paths, fare/duration/wait/reliability+confidence scoring, preference re-ranking, favourites/history. | Reference Ahmedabad routes rank sensibly; zero `SIMULATED` data in official graph; reliability distinguishes estimate + confidence from OTP. | `pytest` routing test output + reference journey fixture assertions. | `pytest tests/routing/ -v` |
 | **Phase 7** | NumPy 1D/2D/3D numerical engine | 1D/2D/3D arrays, slicing, reshaping, concat/split, `np.where()`, stats, percentiles, weighted scoring, scenario kernels. | Outputs match hand-verified small matrix fixtures within floating-point tolerance (`1e-6`). | `pytest` numerical test output. | `pytest tests/analytics/test_numpy_engine.py -v` |
 | **Phase 8** | Analytics services, Matplotlib & Streamlit | All KPIs, 10 Matplotlib charts, provenance badges, survey-derived labels, insufficient-data empty states, read-only Streamlit views. | All 10 charts render cleanly without tracebacks; sparse dated series show insufficient-data state; `SIMULATED` banner shown when active. | Chart export files + Streamlit smoke & dashboard service tests. | `pytest tests/analytics/ -v`, `streamlit run streamlit_app/app.py` |
-| **Phase 9** | What-If Scenario Simulator | Walk/wait reduction sliders (`0–100%`), fare deltas, score recalculation, before/after tables & graphs, API boundary validation, `SIMULATED` banner. | Exact `0%` and `100%` succeed; negative and `>100%` API inputs rejected with HTTP `400` (no silent clamping); monotonic duration/score behavior verified; zero mixing with empirical history. | `pytest` simulator tests + UI/API boundary logs. | `pytest tests/analytics/test_what_if.py -v` |
+| **Phase 9** | What-If Scenario Simulator | Walk/wait reduction sliders (`0–100%`), `fare_change_percent` (`-100%` to `+100%`), score recalculation, before/after tables & graphs, API boundary validation, `SIMULATED` banner. | Exact `0%`/`100%` reductions and `-100%`/`0%`/`+100%` `fare_change_percent` succeed (non-negative simulated fare, baseline fare unchanged); out-of-range API inputs rejected with HTTP `400` (no silent clamping); monotonic duration/score behavior verified; zero mixing with empirical history. | `pytest` simulator tests + UI/API boundary logs. | `pytest tests/analytics/test_what_if.py -v` |
 | **Phase 10** | Responsive HTML5/Bootstrap 5/ES6 frontend | Forms, validation, Fetch `credentials: 'same-origin'`, `X-CSRF-Token`, non-sensitive `localStorage`/`sessionStorage`, maps/charts, modals, 3 viewports. | 0 console errors; 0 horizontal overflow (`375/768/1440 px`); 0 excluded UI controls; 0 auth tokens in browser storage. | Browser DevTools checklist + static grep checks. | Manual browser matrix + static JS/HTML check |
 | **Phase 11** | Full integration & session boundary | Same-origin `ThreadingHTTPServer`, `HttpOnly` cookies, hashed tokens, rotation, CSRF, Streamlit read-only DB sync, zero URL tokens. | E2E commuter & admin API flows pass; HTML/JS writes reflect in Streamlit read-only queries; `ThreadingHTTPServer` demo limits documented. | Integration test pass output + API trace logs. | `pytest tests/integration/ -v` |
 | **Phase 12** | Administrator Dashboard & audit operations | Role-gated `/api/admin/*`, user/mode/stop/route/journey CRUD, transactional CSV import/export, trigger audit viewer. | `commuter` receives `403`; invalid CSRF rejected; malformed CSV batch rolls back atomically; triggers record all mutations. | Admin RBAC/CSRF/CSV rollback test outputs. | `pytest tests/integration/test_admin.py -v` |

@@ -126,7 +126,7 @@ RaastaWise defines strictly **two** user roles. **No commuter account categories
 - **FR-032:** Daily and monthly trend charts shall plot **actual dated journey observations** only when sufficient dated observations exist, explicitly label survey-derived summaries as `FIELD_COLLECTED` (survey-derived), visibly banner any `SIMULATED` series, and display an **insufficient-data state** when real dated observations fall below configured thresholds.
 
 ### 3.8 What-If Scenario Simulator
-- **FR-033:** The What-If Simulator (in Streamlit and via `POST /api/simulations/what-if`) shall allow interactive adjustment of walking-distance reduction (`0–100%`), waiting-time reduction (`0–100%`), explicitly bounded fare comparison adjustments, and scoring weights. Frontend sliders shall enforce `min`/`max` bounds (`0–100%`) for ordinary users, while the backend API shall validate incoming values independently and reject out-of-range inputs with HTTP `400 Bad Request` and a structured validation error (never silently clamping invalid API values).
+- **FR-033:** The What-If Simulator (in Streamlit and via `POST /api/simulations/what-if`) shall allow interactive adjustment of walking-distance reduction (`0–100%`), waiting-time reduction (`0–100%`), configurable fare adjustment `fare_change_percent` (provisional simulator bounds **`-100%` to `+100%`**, inclusive, where `-100%` reduces fare to zero, `0%` applies no change, and `+100%` doubles the baseline fare; not actual transit fare policy), and scoring weights. Frontend sliders shall enforce `min`/`max` bounds (`0` to `100` for reduction percentages; `-100` to `+100` for `fare_change_percent`) and display the active percentage and resulting simulated fare clearly, while the backend API shall validate incoming values independently, reject out-of-range inputs (`< -100` or `> +100` for `fare_change_percent`; `< 0` or `> 100` for reductions) with HTTP `400 Bad Request` and a structured validation error (never silently clamping), ensure simulated fares never become negative, and leave original baseline fares unchanged.
 - **FR-034:** Upon valid parameter adjustment, the simulator shall recalculate duration, walking/waiting impacts, transportation expense deltas, and composite route scores via the NumPy engine, and display dynamic before-and-after tables and graphs tagged explicitly as `SIMULATED`.
 
 ### 3.9 Administrator Dashboard
@@ -258,11 +258,11 @@ Community-contributed open geographic data (such as **OpenStreetMap / Overpass A
 - **Actors:** Commuter / Analyst, What-If Simulator (Streamlit or `simulator.html`).
 - **Preconditions:** Baseline route/corridor metrics loaded.
 - **Main Flow:**
-  1. User selects target mode or corridor and adjusts sliders (`0–100%` walking-distance reduction, `0–100%` waiting-time reduction, explicitly bounded fare adjustments, and preference weights); frontend sliders enforce valid `min`/`max` bounds.
-  2. Server/kernel validates all incoming parameters independently, then the NumPy simulation kernel recalculates durations, scores, and before-and-after percentage deltas.
+  1. User selects target mode or corridor and adjusts sliders (`0–100%` walking-distance reduction, `0–100%` waiting-time reduction, `fare_change_percent` from `-100%` to `+100%`, and preference weights); frontend sliders enforce valid `min`/`max` bounds (`-100` to `+100` for `fare_change_percent`) and display the current percentage alongside the resulting simulated fare.
+  2. Server/kernel validates all incoming parameters independently (`-100 <= fare_change_percent <= 100`, `0 <= reduction <= 100`), ensures resulting simulated fares remain non-negative while keeping original baseline fares unchanged, and executes the NumPy simulation kernel to recalculate durations, scores, and before-and-after percentage deltas.
   3. UI updates dynamic comparison charts and delta tables under a prominent `SIMULATED` banner.
-- **Alternative / Failure Flow:** Values outside permitted bounds (e.g., `< 0%` or `> 100%` sent to `POST /api/simulations/what-if`) are **rejected with HTTP `400 Bad Request`** and a structured validation error—never silently clamped.
-- **Expected Result:** Clear before-and-after impact analysis clearly distinguished from empirical metrics, with strict input validation.
+- **Alternative / Failure Flow:** Values outside permitted bounds (e.g., `< 0%` or `> 100%` for reductions, or `fare_change_percent < -100%` or `> +100%` sent to `POST /api/simulations/what-if`) are **rejected with HTTP `400 Bad Request`** and a structured validation error—never silently clamped.
+- **Expected Result:** Clear before-and-after impact analysis clearly distinguished from empirical metrics, with strict input validation and unchanged baseline fares.
 
 ### UC-06: Administrator Transit Data Management & CSV Import
 - **Actors:** Administrator, Python HTTP Controller, Relational DB Triggers.
