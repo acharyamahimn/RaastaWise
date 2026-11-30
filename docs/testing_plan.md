@@ -94,7 +94,7 @@
 - **Target:** Automated search/audit across SQL schemas, CSV headers, Python models, and HTML/JS templates confirming **zero** excluded features (no commuter account categories, language selectors, stop ratings/reviews, verification timestamps, standalone last-mile modules, accessibility/footpath scoring, or community/civic reporting).
 
 ### 2.14 Regression Testing
-- **Target:** Re-running the full `pytest` suite (`unit` + `ds` + `db` + `integration`) after any defect fix or phase merge before opening/merging a Pull Request.
+- **Target:** Re-running the relevant full `pytest` regression suite (`unit` + `ds` + `db` + `integration`) after defect fixes, re-running affected tests after any correction, and executing the relevant regression suite before committing completed phase work directly to `main`. Before committing and pushing, synchronize safely with the latest `origin/main` (`git fetch origin` and `git pull --ff-only origin main`).
 
 ### 2.15 Final Clean-Install Testing
 - **Target:** Fresh directory/environment dry run in Phase 13/14: create clean `.venv`, install `requirements.txt`, initialize empty DB (`scripts/init_db.py`), seed CSVs (`scripts/seed_database.py`), run full `pytest`, boot `api/server.py` and `streamlit_app/app.py`, and verify end-to-end smoke journeys.
