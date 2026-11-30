@@ -651,18 +651,38 @@ All 10 structures must be built from scratch using Python classes/nodes/arrays (
 
 ---
 
-## 11. Recommended Git Collaboration Strategy (2+ Collaborators)
+## 11. Main-Only Git Collaboration Strategy (2+ Collaborators)
 
-1. **Branch Structure:**
-   - `main` — Protected integration branch; always runnable and passing tests. Never commit directly after Phase 1 setup; never force-push.
-   - `docs/<topic>` — Documentation and roadmap updates (e.g., `docs/roadmap`, `docs/data-dictionary`).
-   - `feat/<module>` — Feature work scoped to one phase/module (e.g., `feat/db-schema`, `feat/custom-ds`, `feat/journey-engine`, `feat/frontend-planner`).
-   - `fix/<issue>` — Targeted bug fixes.
-2. **Pull Request & Review Discipline:**
-   - Pull latest `main` before creating a new branch (`git checkout main && git pull origin main && git checkout -b feat/<name>`).
-   - Keep commits atomic and descriptive using Conventional Commit prefixes (`docs:`, `feat:`, `fix:`, `test:`, `refactor:`, `chore:`).
-   - Every PR requires at least one collaborator review and passing `pytest` + linter checks before merging into `main`.
-   - Use **Squash & Merge** or **Rebase/Merge** consistently without rewriting shared history (`no git push --force` on shared branches).
-3. **Conflict Prevention:**
-   - Avoid two collaborators editing `sql/01_schema.sql`, `roadmap.md`, or `raastawise_core/` shared interfaces simultaneously without coordinating via issues/PRs.
-   - Never commit `.venv/`, `.env`, un-anonymized survey CSVs, or local database binaries.
+> **Workflow Policy:** Branch-based task development (`feat/*`, `fix/*`, `docs/*`) and routine pull requests have been discontinued by the project owner. **All RaastaWise development happens directly on `main`.** Historical branches already in the repository must not be deleted.
+
+### A. Single Development Branch
+- `main` is the sole development and integration branch.
+- All documentation, implementation, bug fixes, tests, and roadmap updates happen directly on `main`.
+- Do not create feature branches, documentation branches, fix branches, or routine pull requests, and do not perform branch-to-`main` merges for ordinary tasks.
+
+### B. Mandatory Pre-Task Synchronization
+Before starting every task:
+1. Run `git fetch origin`.
+2. Inspect the working tree (`git status`).
+3. Pull the latest remote state using `git pull --ff-only origin main`.
+4. Confirm that the working tree is clean before modifying files (never discard uncommitted changes, run `git reset --hard`, or automatically stash).
+
+### C. Task Execution
+- Follow `roadmap.md` and the installed Gravitas skill (`.agents/skills/gravitas/SKILL.md`).
+- Keep each task strictly within its assigned phase and approved scope.
+- Inspect existing files before modifying them and preserve all collaborator contributions.
+- Coordinate with collaborators before editing shared files (such as `sql/01_schema.sql`, `roadmap.md`, or shared `raastawise_core/` interfaces) simultaneously.
+- Run all relevant tests and validation checks before committing.
+- Update roadmap checkboxes only when the corresponding work is genuinely complete and verified.
+
+### D. Commit and Push
+- Create small, atomic commits using Conventional Commit prefixes (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`).
+- Push completed commits directly to `origin/main`.
+- **Never force-push** and **never rewrite shared Git history**.
+- If a push is rejected because another collaborator updated `main`, run `git fetch origin` and inspect the new remote commits, then reconcile safely without overwriting anyone's changes; if conflicts cannot be resolved safely, stop immediately and report them.
+
+### E. Collaboration Safety
+- Only one contributor should actively modify a shared file at a time.
+- Always synchronize with `origin/main` before starting work; never assume the local repository is up to date.
+- Never commit `.env`, credentials, `.venv/`, local database binaries, or un-anonymized survey data.
+- Do not bypass tests or validation checks merely to make a push succeed.
